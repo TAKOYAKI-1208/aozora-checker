@@ -151,13 +151,19 @@
             <span class="um-hero-kicker">AOZORA BUNKO — TEXT CHECKER</span>
             <b>AOZORA</b>
             <i>青空文庫テキストチェッカー</i>
+            <span class="um-hero-meta">LOCAL ONLY — 外部送信なし</span>
           </div>
-          <div class="um-card">
-            <div class="um-card-head">
-              <span class="um-idx">01 — INPUT</span>
-              <b>テキストを読み込む</b>
-              <span class="um-opt">☑ 凡例・奥付を除外する</span>
-              <span class="um-opt">文字コード ▾</span>
+
+          <div class="um-section">
+            <div class="um-sec-head">
+              <div class="um-sec-title">
+                <span class="um-idx">01 — INPUT</span>
+                <b>テキストを読み込む</b>
+              </div>
+              <div class="um-options">
+                <span class="um-opt-check"><span class="um-checkbox">✓</span>凡例・奥付を除外する</span>
+                <span class="um-enc"><em>ENCODING</em>文字コード<span class="um-select">自動判別<i>▾</i></span></span>
+              </div>
             </div>
             <div class="um-textarea">青空文庫形式のテキストをここに貼り付けるか、.txt ファイルをドラッグ＆ドロップ</div>
             <div class="um-row">
@@ -170,46 +176,80 @@
               <span class="um-count">0 文字 · 0 行</span>
             </div>
           </div>
-          <div class="um-card">
-            <div class="um-card-head">
-              <span class="um-idx">02 — RESULT</span>
-              <b>チェック結果</b>
-              <span class="um-spacer"></span>
-              <span class="um-status"><i></i>3件を検出しました</span>
+
+          <div class="um-section">
+            <div class="um-sec-head">
+              <div class="um-sec-title">
+                <span class="um-idx">02 — RESULT</span>
+                <b>チェック結果</b>
+              </div>
+              <span class="um-status"><i></i>6件を検出しました</span>
             </div>
             <div class="um-filters">
               <div class="um-filter">
-                <span class="um-flabel">TYPE 問題の種類</span>
-                <span class="um-chip">ルビ <em>1</em></span>
-                <span class="um-chip">注記 <em>0</em></span>
-                <span class="um-chip">かな混在 <em>1</em></span>
+                <span class="um-flabel"><em>TYPE</em>問題の種類</span>
+                <span class="um-chip">ルビ <em>2</em></span>
+                <span class="um-chip">注記 <em>1</em></span>
+                <span class="um-chip">かな混在 <em>2</em></span>
                 <span class="um-chip">半角文字 <em>1</em></span>
                 <span class="um-chip">JIS X 0208外 <em>0</em></span>
               </div>
               <div class="um-filter">
-                <span class="um-flabel">LEVEL 警告レベル</span>
-                <span class="um-chip">エラー <em>1</em></span>
-                <span class="um-chip">注意 <em>2</em></span>
+                <span class="um-flabel"><em>LEVEL</em>警告レベル</span>
+                <span class="um-chip">エラー <em>2</em></span>
+                <span class="um-chip">注意 <em>4</em></span>
                 <span class="um-chip">情報 <em>0</em></span>
               </div>
             </div>
             <div class="um-panes">
               <div class="um-pane">
-                <div class="um-pane-head"><b>本文ハイライト</b><span>– / 3</span><span class="um-mini">前へ</span><span class="um-mini">次へ</span></div>
-                <div class="um-legend">LEGEND 色見本・見分け下線</div>
+                <div class="um-pane-head">
+                  <b>本文ハイライト</b><em class="um-pk">HIGHLIGHT</em>
+                  <span class="um-spacer"></span>
+                  <span class="um-pos">1 / 6</span>
+                  <span class="um-mini">前へ</span>
+                  <span class="um-mini">次へ</span>
+                </div>
+                <div class="um-legend">
+                  <span class="um-leg-title">LEGEND</span>
+                  <span class="um-leg"><i class="um-sw sw-ruby"></i>ルビ・注記</span>
+                  <span class="um-leg"><i class="um-kana kana-h">へ</i>ひらがな</span>
+                  <span class="um-leg"><i class="um-kana kana-k">ヘ</i>カタカナ</span>
+                  <span class="um-leg"><i class="um-sw sw-kana"></i>かな混在</span>
+                  <span class="um-leg"><i class="um-sw sw-half"></i>半角文字</span>
+                  <span class="um-leg"><i class="um-sw sw-jis"></i>JIS X 0208外</span>
+                  <span class="um-leg"><i class="um-sw sw-info"></i>情報</span>
+                </div>
                 <div class="um-code">
-                  <span class="um-ln">1</span><span>吾輩は猫である<span class="um-mark">《ねこ</span></span>
-                  <span class="um-ln">2</span><span>名前はまだ無い。</span>
+                  <span class="um-ln">1</span><span>吾輩は猫である<span class="um-mark">《ねこ》</span></span>
+                  <span class="um-ln">2</span><span>名前はまだ無い。<span class="um-mark is-kana"><em>べ</em>ッド</span>の上で</span>
+                  <span class="um-ln">3</span><span><span class="um-mark is-note">［＃改ページ</span></span>
                 </div>
               </div>
-              <div class="um-pane">
-                <div class="um-pane-head"><b>問題一覧</b><span>3件</span></div>
-                <div class="um-issue"><i></i>エラー · ルビ<span>L1:8</span></div>
-                <div class="um-issue"><i class="w"></i>注意 · 半角文字<span>L2:2</span></div>
-                <div class="um-issue"><i class="n"></i>情報 · 注記<span>L2:5</span></div>
+              <div class="um-pane is-issues">
+                <div class="um-pane-head">
+                  <b>問題一覧</b><span class="um-cnt">6件</span>
+                  <span class="um-spacer"></span>
+                  <em class="um-pk">ISSUES</em>
+                </div>
+                <div class="um-issue is-selected">
+                  <div class="um-issue-top"><span class="um-dot"></span><span class="um-sev">注意</span><span class="um-cat">ルビ</span><span class="um-pos">L1:8</span></div>
+                  <div class="um-snip">吾輩は猫である<mark>《ねこ》</mark></div>
+                  <div class="um-msg">「《」の直前にルビの対象となる漢字がありません。</div>
+                </div>
+                <div class="um-issue">
+                  <div class="um-issue-top"><span class="um-dot"></span><span class="um-sev">注意</span><span class="um-cat">かな混在</span><span class="um-pos">L2:9</span></div>
+                  <div class="um-snip">名前はまだ無い。<mark>べ</mark>ッドの上で</div>
+                </div>
+                <div class="um-issue is-error">
+                  <div class="um-issue-top"><span class="um-dot is-error"></span><span class="um-sev">エラー</span><span class="um-cat">注記</span><span class="um-pos">L3:1</span></div>
+                  <div class="um-snip"><mark>［＃</mark>改ページ</div>
+                  <div class="um-msg">注記の開始「［＃」に対応する「］」がありません。</div>
+                </div>
               </div>
             </div>
           </div>
+          <figcaption class="um-caption">図：幅広い画面（デスクトップ）での配置。狭い画面では、オプション・絞り込み・2つのペインが縦に積み重なります。</figcaption>
         </figure>
 
         <ul class="map-list">

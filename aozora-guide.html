@@ -88,6 +88,7 @@
   --hl-info: rgba(90, 108, 128, 0.18);
   --kana-h-line: #2f6f9f;
   --kana-k-line: #b0641e;
+  --selected-mark: rgba(255, 255, 255, 0.24);
   --cat-jis: #7a62a8;
 }
 
@@ -125,6 +126,7 @@
   --hl-info: rgba(143, 179, 212, 0.24);
   --kana-h-line: #7fb6dd;
   --kana-k-line: #e6a367;
+  --selected-mark: rgba(17, 19, 21, 0.16);
   --cat-jis: #b59ce6;
 }
 
@@ -1075,9 +1077,10 @@ kbd {
 
 .ui-map {
   margin: 0 0 18px;
-  padding: 16px;
+  padding: 14px 16px 10px;
   border: 1px solid var(--line);
   background: var(--code-bg);
+  color: var(--text);
   font-size: 0.66rem;
   line-height: 1.5;
 }
@@ -1086,35 +1089,35 @@ kbd {
   display: flex;
   justify-content: flex-end;
   gap: 6px;
-  margin-bottom: 8px;
+  margin: -4px -6px 2px 0;
 }
 
 .um-pill {
   padding: 3px 8px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.56rem;
+  font-size: 0.54rem;
 }
 
 .um-hero {
-  padding: 4px 0 15px;
+  padding: 6px 0 16px;
   text-align: center;
 }
 
 .um-hero-kicker {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.48rem;
+  font-size: 0.46rem;
   letter-spacing: 0.14em;
 }
 
 .um-hero b {
   display: block;
   font-family: "Inter", sans-serif;
-  font-size: 1.55rem;
+  font-size: 1.6rem;
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.05em;
@@ -1122,61 +1125,139 @@ kbd {
 
 .um-hero i {
   display: block;
-  margin-top: 4px;
-  color: var(--muted);
+  margin-top: 5px;
   font-size: 0.56rem;
   font-style: normal;
+  font-weight: 500;
 }
 
-.um-card {
-  border: 1px solid var(--line);
-  background: var(--bg);
-}
-
-.um-card + .um-card {
-  margin-top: 10px;
-}
-
-.um-card-head {
-  display: flex;
+.um-hero-meta {
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
+  gap: 5px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.45rem;
+  letter-spacing: 0.08em;
 }
 
-.um-card-head b {
-  font-size: 0.68rem;
-  font-weight: 600;
+.um-hero-meta::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #55b66a;
+}
+
+.um-section {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.um-section + .um-section {
+  margin-top: 14px;
+}
+
+.um-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.um-sec-title {
+  min-width: 0;
 }
 
 .um-idx {
+  display: block;
+  margin-bottom: 2px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.5rem;
+  font-size: 0.47rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.um-sec-title b {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.um-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+
+.um-opt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.54rem;
+  white-space: nowrap;
+}
+
+.um-checkbox {
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.42rem;
+  line-height: 1;
+}
+
+.um-enc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.52rem;
+  white-space: nowrap;
+}
+
+.um-enc em {
+  font-family: var(--font-mono);
+  font-size: 0.43rem;
+  font-style: normal;
   font-weight: 600;
   letter-spacing: 0.1em;
 }
 
-.um-opt {
-  padding: 1px 6px;
+.um-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 64px;
+  padding: 2px 5px;
   border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.53rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.52rem;
 }
 
-.um-spacer {
-  flex: 1 1 auto;
+.um-select i {
+  color: var(--muted);
+  font-size: 0.4rem;
+  font-style: normal;
 }
 
 .um-textarea {
-  min-height: 42px;
-  margin: 10px;
-  padding: 9px 10px;
-  border: 1px dashed var(--line-strong);
+  min-height: 46px;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: var(--muted);
-  font-size: 0.55rem;
+  font-size: 0.53rem;
   line-height: 1.7;
 }
 
@@ -1185,17 +1266,19 @@ kbd {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 0 10px 10px;
+  margin-top: 7px;
 }
 
 .um-file {
+  margin-right: auto;
   color: var(--muted);
-  font-size: 0.53rem;
+  font-size: 0.51rem;
 }
 
 .um-btn {
   padding: 3px 8px;
   border: 1px solid var(--line-strong);
+  background: transparent;
   font-size: 0.54rem;
   font-weight: 500;
   white-space: nowrap;
@@ -1211,7 +1294,7 @@ kbd {
   padding: 0 3px;
   border-color: currentColor;
   background: transparent;
-  font-size: 0.44rem;
+  font-size: 0.42rem;
   opacity: 0.75;
 }
 
@@ -1219,13 +1302,14 @@ kbd {
   margin-left: auto;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.5rem;
+  font-size: 0.49rem;
 }
 
 .um-status {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding-bottom: 2px;
   font-size: 0.56rem;
   font-weight: 500;
 }
@@ -1238,9 +1322,13 @@ kbd {
 }
 
 .um-filters {
-  display: grid;
-  gap: 6px;
-  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
@@ -1252,11 +1340,19 @@ kbd {
 }
 
 .um-flabel {
-  margin-right: 4px;
+  margin-right: 2px;
   color: var(--muted);
+  font-size: 0.49rem;
+  white-space: nowrap;
+}
+
+.um-flabel em {
+  margin-right: 2px;
   font-family: var(--font-mono);
-  font-size: 0.47rem;
-  letter-spacing: 0.04em;
+  font-size: 0.43rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .um-chip {
@@ -1264,7 +1360,7 @@ kbd {
   align-items: center;
   gap: 3px;
   padding: 2px 6px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--text);
   background: var(--text);
   color: var(--bg);
   font-size: 0.49rem;
@@ -1273,22 +1369,25 @@ kbd {
 
 .um-chip em {
   font-family: var(--font-mono);
-  font-size: 0.45rem;
+  font-size: 0.44rem;
   font-style: normal;
   opacity: 0.7;
 }
 
 .um-panes {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1.34fr 1fr;
   gap: 8px;
-  padding: 10px;
 }
 
 .um-pane {
   min-width: 0;
   border: 1px solid var(--line);
   background: var(--surface);
+}
+
+.um-pane.is-issues {
+  background: var(--issues-bg);
 }
 
 .um-pane-head {
@@ -1303,39 +1402,112 @@ kbd {
 }
 
 .um-pane-head b {
-  margin-right: auto;
   color: var(--text);
-  font-size: 0.57rem;
+  font-size: 0.58rem;
   font-weight: 600;
+}
+
+.um-pk {
+  font-family: var(--font-mono);
+  font-size: 0.43rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.um-pane-head .um-spacer {
+  margin-left: 4px;
+}
+
+.um-pos {
+  font-family: var(--font-mono);
+  font-size: 0.46rem;
 }
 
 .um-mini {
   padding: 1px 5px;
   border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.47rem;
+}
+
+.um-pane-head .um-cnt {
+  font-family: var(--font-mono);
+  font-size: 0.45rem;
 }
 
 .um-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 7px;
   padding: 4px 7px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
+  font-size: 0.45rem;
+  line-height: 1.6;
+}
+
+.um-leg-title {
   font-family: var(--font-mono);
-  font-size: 0.46rem;
-  letter-spacing: 0.02em;
+  font-size: 0.42rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.um-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.um-sw {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--line);
+}
+
+.um-kana {
+  display: inline-block;
+  padding: 0 1px;
+  font-size: 0.52rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.um-kana.kana-h {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--kana-h-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
+.um-kana.kana-k {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--kana-k-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
 }
 
 .um-code {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  column-gap: 4px;
-  padding: 6px 7px;
-  font-size: 0.53rem;
+  grid-template-columns: 15px minmax(0, 1fr);
+  column-gap: 5px;
+  padding: 5px 7px 6px;
+  font-size: 0.52rem;
   line-height: 1.75;
 }
 
 .um-ln {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.46rem;
+  font-size: 0.45rem;
   text-align: right;
 }
 
@@ -1343,35 +1515,132 @@ kbd {
   background: var(--hl-ruby);
 }
 
+.um-mark.is-kana {
+  background: var(--hl-kana-mix);
+}
+
+.um-mark.is-kana em {
+  font-style: normal;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--kana-h-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
+.um-mark.is-note {
+  background: var(--hl-note);
+}
+
 .um-issue {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 7px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 7px 6px;
   border-bottom: 1px solid var(--line);
-  font-size: 0.51rem;
 }
 
 .um-issue:last-child {
   border-bottom: 0;
 }
 
-.um-issue i {
-  flex: none;
+.um-issue.is-selected {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.um-issue-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.5rem;
+  line-height: 1.4;
+}
+
+.um-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
+  background: var(--warning);
+}
+
+.um-dot.is-error {
   background: var(--error);
 }
 
-.um-issue i.w { background: var(--warning); }
-.um-issue i.n { background: var(--info); }
+.um-sev {
+  color: var(--warning);
+  font-weight: 600;
+}
 
-.um-issue span {
+.um-dot.is-error + .um-sev {
+  color: var(--error);
+}
+
+.um-issue.is-selected .um-dot {
+  background: var(--bg);
+  opacity: 0.8;
+}
+
+.um-issue.is-selected .um-sev {
+  color: var(--bg);
+}
+
+.um-cat {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.um-issue-top .um-pos {
   margin-left: auto;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.45rem;
+}
+
+.um-snip {
+  font-size: 0.54rem;
+  line-height: 1.6;
+}
+
+.um-snip mark {
+  padding: 1px 2px;
+  background: var(--hl-half);
+  color: inherit;
+  font-weight: 600;
+}
+
+.um-issue.is-error .um-snip mark {
+  background: var(--hl-ruby);
+}
+
+.um-msg {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.46rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.um-issue.is-selected .um-cat,
+.um-issue.is-selected .um-pos,
+.um-issue.is-selected .um-msg {
+  color: var(--bg);
+  opacity: 0.68;
+}
+
+.um-issue.is-selected .um-snip mark {
+  background: var(--selected-mark);
+  color: var(--bg);
+}
+
+.um-caption {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 0.58rem;
+  line-height: 1.75;
 }
 
 .map-list {
@@ -2145,12 +2414,32 @@ kbd {
   }
 
   .ui-map {
-    padding: 11px;
+    padding: 11px 10px 10px;
   }
 
   .um-pill {
     padding: 2px 6px;
-    font-size: 0.52rem;
+    font-size: 0.5rem;
+  }
+
+  .um-options {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .um-filters {
+    display: block;
+  }
+
+  .um-filter + .um-filter {
+    margin-top: 6px;
+  }
+
+  .um-flabel {
+    flex: 1 1 100%;
+    margin-right: 0;
   }
 
   .um-btn kbd {
@@ -2347,13 +2636,19 @@ kbd {
             <span class="um-hero-kicker">AOZORA BUNKO — TEXT CHECKER</span>
             <b>AOZORA</b>
             <i>青空文庫テキストチェッカー</i>
+            <span class="um-hero-meta">LOCAL ONLY — 外部送信なし</span>
           </div>
-          <div class="um-card">
-            <div class="um-card-head">
-              <span class="um-idx">01 — INPUT</span>
-              <b>テキストを読み込む</b>
-              <span class="um-opt">☑ 凡例・奥付を除外する</span>
-              <span class="um-opt">文字コード ▾</span>
+
+          <div class="um-section">
+            <div class="um-sec-head">
+              <div class="um-sec-title">
+                <span class="um-idx">01 — INPUT</span>
+                <b>テキストを読み込む</b>
+              </div>
+              <div class="um-options">
+                <span class="um-opt-check"><span class="um-checkbox">✓</span>凡例・奥付を除外する</span>
+                <span class="um-enc"><em>ENCODING</em>文字コード<span class="um-select">自動判別<i>▾</i></span></span>
+              </div>
             </div>
             <div class="um-textarea">青空文庫形式のテキストをここに貼り付けるか、.txt ファイルをドラッグ＆ドロップ</div>
             <div class="um-row">
@@ -2366,46 +2661,80 @@ kbd {
               <span class="um-count">0 文字 · 0 行</span>
             </div>
           </div>
-          <div class="um-card">
-            <div class="um-card-head">
-              <span class="um-idx">02 — RESULT</span>
-              <b>チェック結果</b>
-              <span class="um-spacer"></span>
-              <span class="um-status"><i></i>3件を検出しました</span>
+
+          <div class="um-section">
+            <div class="um-sec-head">
+              <div class="um-sec-title">
+                <span class="um-idx">02 — RESULT</span>
+                <b>チェック結果</b>
+              </div>
+              <span class="um-status"><i></i>6件を検出しました</span>
             </div>
             <div class="um-filters">
               <div class="um-filter">
-                <span class="um-flabel">TYPE 問題の種類</span>
-                <span class="um-chip">ルビ <em>1</em></span>
-                <span class="um-chip">注記 <em>0</em></span>
-                <span class="um-chip">かな混在 <em>1</em></span>
+                <span class="um-flabel"><em>TYPE</em>問題の種類</span>
+                <span class="um-chip">ルビ <em>2</em></span>
+                <span class="um-chip">注記 <em>1</em></span>
+                <span class="um-chip">かな混在 <em>2</em></span>
                 <span class="um-chip">半角文字 <em>1</em></span>
                 <span class="um-chip">JIS X 0208外 <em>0</em></span>
               </div>
               <div class="um-filter">
-                <span class="um-flabel">LEVEL 警告レベル</span>
-                <span class="um-chip">エラー <em>1</em></span>
-                <span class="um-chip">注意 <em>2</em></span>
+                <span class="um-flabel"><em>LEVEL</em>警告レベル</span>
+                <span class="um-chip">エラー <em>2</em></span>
+                <span class="um-chip">注意 <em>4</em></span>
                 <span class="um-chip">情報 <em>0</em></span>
               </div>
             </div>
             <div class="um-panes">
               <div class="um-pane">
-                <div class="um-pane-head"><b>本文ハイライト</b><span>– / 3</span><span class="um-mini">前へ</span><span class="um-mini">次へ</span></div>
-                <div class="um-legend">LEGEND 色見本・見分け下線</div>
+                <div class="um-pane-head">
+                  <b>本文ハイライト</b><em class="um-pk">HIGHLIGHT</em>
+                  <span class="um-spacer"></span>
+                  <span class="um-pos">1 / 6</span>
+                  <span class="um-mini">前へ</span>
+                  <span class="um-mini">次へ</span>
+                </div>
+                <div class="um-legend">
+                  <span class="um-leg-title">LEGEND</span>
+                  <span class="um-leg"><i class="um-sw sw-ruby"></i>ルビ・注記</span>
+                  <span class="um-leg"><i class="um-kana kana-h">へ</i>ひらがな</span>
+                  <span class="um-leg"><i class="um-kana kana-k">ヘ</i>カタカナ</span>
+                  <span class="um-leg"><i class="um-sw sw-kana"></i>かな混在</span>
+                  <span class="um-leg"><i class="um-sw sw-half"></i>半角文字</span>
+                  <span class="um-leg"><i class="um-sw sw-jis"></i>JIS X 0208外</span>
+                  <span class="um-leg"><i class="um-sw sw-info"></i>情報</span>
+                </div>
                 <div class="um-code">
-                  <span class="um-ln">1</span><span>吾輩は猫である<span class="um-mark">《ねこ</span></span>
-                  <span class="um-ln">2</span><span>名前はまだ無い。</span>
+                  <span class="um-ln">1</span><span>吾輩は猫である<span class="um-mark">《ねこ》</span></span>
+                  <span class="um-ln">2</span><span>名前はまだ無い。<span class="um-mark is-kana"><em>べ</em>ッド</span>の上で</span>
+                  <span class="um-ln">3</span><span><span class="um-mark is-note">［＃改ページ</span></span>
                 </div>
               </div>
-              <div class="um-pane">
-                <div class="um-pane-head"><b>問題一覧</b><span>3件</span></div>
-                <div class="um-issue"><i></i>エラー · ルビ<span>L1:8</span></div>
-                <div class="um-issue"><i class="w"></i>注意 · 半角文字<span>L2:2</span></div>
-                <div class="um-issue"><i class="n"></i>情報 · 注記<span>L2:5</span></div>
+              <div class="um-pane is-issues">
+                <div class="um-pane-head">
+                  <b>問題一覧</b><span class="um-cnt">6件</span>
+                  <span class="um-spacer"></span>
+                  <em class="um-pk">ISSUES</em>
+                </div>
+                <div class="um-issue is-selected">
+                  <div class="um-issue-top"><span class="um-dot"></span><span class="um-sev">注意</span><span class="um-cat">ルビ</span><span class="um-pos">L1:8</span></div>
+                  <div class="um-snip">吾輩は猫である<mark>《ねこ》</mark></div>
+                  <div class="um-msg">「《」の直前にルビの対象となる漢字がありません。</div>
+                </div>
+                <div class="um-issue">
+                  <div class="um-issue-top"><span class="um-dot"></span><span class="um-sev">注意</span><span class="um-cat">かな混在</span><span class="um-pos">L2:9</span></div>
+                  <div class="um-snip">名前はまだ無い。<mark>べ</mark>ッドの上で</div>
+                </div>
+                <div class="um-issue is-error">
+                  <div class="um-issue-top"><span class="um-dot is-error"></span><span class="um-sev">エラー</span><span class="um-cat">注記</span><span class="um-pos">L3:1</span></div>
+                  <div class="um-snip"><mark>［＃</mark>改ページ</div>
+                  <div class="um-msg">注記の開始「［＃」に対応する「］」がありません。</div>
+                </div>
               </div>
             </div>
           </div>
+          <figcaption class="um-caption">図：幅広い画面（デスクトップ）での配置。狭い画面では、オプション・絞り込み・2つのペインが縦に積み重なります。</figcaption>
         </figure>
 
         <ul class="map-list">
