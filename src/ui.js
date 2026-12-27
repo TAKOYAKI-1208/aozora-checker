@@ -35,11 +35,6 @@
     resultsBody: $('resultsBody'),
     staleBanner: $('staleBanner'),
     resultStatus: $('resultStatus'),
-    stats: $('stats'),
-    statAll: $('statAll'),
-    statError: $('statError'),
-    statWarning: $('statWarning'),
-    statInfo: $('statInfo'),
     highlightView: $('highlightView'),
     issuesList: $('issuesList'),
     issuesShown: $('issuesShown'),
@@ -410,27 +405,6 @@
     );
   }
 
-  function severitySelectionState() {
-    const enabled = [];
-    if (state.severities.error) enabled.push('error');
-    if (state.severities.warning) enabled.push('warning');
-    if (state.severities.info) enabled.push('info');
-    if (enabled.length === 3) return 'all';
-    if (enabled.length === 1) return enabled[0];
-    return 'custom';
-  }
-
-  function updateFilterButtons() {
-    const current = severitySelectionState();
-    const buttons = els.stats.querySelectorAll('.stat');
-    for (let i = 0; i < buttons.length; i++) {
-      const btn = buttons[i];
-      const active = btn.dataset.sev === current;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    }
-  }
-
   function updateNav() {
     const filtered = getFilteredIssues();
     const total = filtered.length;
@@ -458,8 +432,6 @@
     } else {
       els.issuesShown.textContent = formatNumber(filtered.length) + ' / ' + formatNumber(state.issues.length) + '件';
     }
-
-    updateFilterButtons();
 
     if (state.issues.length === 0) {
       els.issuesList.innerHTML =
@@ -502,15 +474,10 @@
   }
 
   function updateSummary() {
-    updateFilterCounts();
     const counts = { error: 0, warning: 0, info: 0 };
     for (let i = 0; i < state.issues.length; i++) counts[state.issues[i].severity]++;
     const total = state.issues.length;
-
-    els.statAll.textContent = formatNumber(total);
-    els.statError.textContent = formatNumber(counts.error);
-    els.statWarning.textContent = formatNumber(counts.warning);
-    els.statInfo.textContent = formatNumber(counts.info);
+    updateFilterCounts();
 
     if (total === 0) {
       els.resultStatus.className = 'status-pill is-ok';
@@ -520,9 +487,7 @@
 
     let stateClass = 'is-warn';
     if (counts.error > 0) stateClass = 'is-error';
-    const text =
-      formatNumber(total) + '件を検出しました（エラー ' + formatNumber(counts.error) +
-      '・注意 ' + formatNumber(counts.warning) + '・情報 ' + formatNumber(counts.info) + '）';
+    const text = formatNumber(total) + '件を検出しました';
     els.resultStatus.className = 'status-pill ' + stateClass;
     els.resultStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span><span>' + escapeHtml(text) + '</span>';
   }
@@ -747,21 +712,12 @@
     );
   }
 
-  function syncSeverityChips() {
-    const sevInputs = els.detectSeverities.querySelectorAll('input[type="checkbox"]');
-    for (let i = 0; i < sevInputs.length; i++) {
-      sevInputs[i].checked = state.severities[sevInputs[i].value] !== false;
-    }
-  }
-
   function syncDetectionFilters() {
     const next = readDetectionFilters();
     state.categories = next.categories;
     state.severities = next.severities;
     if (!els.results.hidden && !state.stale) {
       applyFilterChange();
-    } else {
-      updateFilterButtons();
     }
   }
 
@@ -985,22 +941,6 @@
     });
     window.addEventListener('blur', endDrag);
 
-    // Severity summary cards act as quick presets for the LEVEL chips.
-    els.stats.addEventListener('click', function (event) {
-      const btn = event.target.closest ? event.target.closest('.stat') : null;
-      if (!btn || state.stale) return;
-      const sev = btn.dataset.sev;
-      const current = severitySelectionState();
-      if ((sev === 'all' && current === 'all') || (sev !== 'all' && current === sev)) return;
-      if (sev === 'all') {
-        state.severities = { error: true, warning: true, info: true };
-      } else {
-        state.severities = { error: sev === 'error', warning: sev === 'warning', info: sev === 'info' };
-      }
-      syncSeverityChips();
-      applyFilterChange();
-    });
-
     els.issuesList.addEventListener('click', function (event) {
       const btn = event.target.closest ? event.target.closest('.issue') : null;
       if (!btn) return;
@@ -1022,7 +962,6 @@
     const initialFilters = readDetectionFilters();
     state.categories = initialFilters.categories;
     state.severities = initialFilters.severities;
-    updateFilterButtons();
     updateThemeButton();
     updateFileInfo();
     updateCounts();

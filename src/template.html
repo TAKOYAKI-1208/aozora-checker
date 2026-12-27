@@ -45,6 +45,8 @@
   </span>
 </button>
 
+<a class="back-link" href="tools.html">ツール一覧へ戻る</a>
+
 <div class="page">
   <header class="hero">
     <p class="hero-kicker">AOZORA BUNKO — TEXT CHECKER</p>
@@ -52,8 +54,6 @@
     <p class="hero-sub">青空文庫テキストチェッカー</p>
     <p class="hero-meta">
       <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>LOCAL ONLY — 外部送信なし</span>
-      <span class="hero-meta-sep" aria-hidden="true">/</span>
-      <span class="meta-part">RUBY / NOTES / KANA / HALF-WIDTH / JIS X 0208</span>
     </p>
   </header>
 
@@ -129,27 +129,7 @@
       </div>
 
       <div id="resultsBody">
-        <div class="stats" id="stats" role="group" aria-label="重要度で絞り込み（クリックで警告レベルを切り替え）">
-          <button type="button" class="stat stat-all is-active" data-sev="all" aria-pressed="true">
-            <span class="stat-label"><span class="stat-en">ALL</span><span class="stat-jp">検出件数</span></span>
-            <span class="stat-num" id="statAll">0</span>
-          </button>
-          <button type="button" class="stat stat-error" data-sev="error" aria-pressed="false">
-            <span class="stat-label"><span class="stat-en">ERROR</span><span class="stat-jp">エラー</span></span>
-            <span class="stat-num" id="statError">0</span>
-          </button>
-          <button type="button" class="stat stat-warning" data-sev="warning" aria-pressed="false">
-            <span class="stat-label"><span class="stat-en">WARN</span><span class="stat-jp">注意</span></span>
-            <span class="stat-num" id="statWarning">0</span>
-          </button>
-          <button type="button" class="stat stat-info" data-sev="info" aria-pressed="false">
-            <span class="stat-label"><span class="stat-en">INFO</span><span class="stat-jp">情報</span></span>
-            <span class="stat-num" id="statInfo">0</span>
-          </button>
-        </div>
-
         <div class="detect-filters result-filters" aria-label="検出結果の絞り込み">
-          <span class="filter-note">重要度カードをクリックするか、下のチップで結果を絞り込めます</span>
           <div class="filter-group" role="group" aria-labelledby="detectCatLabel">
             <span class="filter-label" id="detectCatLabel"><span class="label-en">TYPE</span>問題の種類</span>
             <div class="chip-row" id="detectCategories">
@@ -213,8 +193,7 @@
 
   <footer class="site-footer">
     <span class="footer-en">LOCAL PROCESSING ONLY — NOTHING LEAVES THIS BROWSER</span>
-    <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。JIS X 0208 判定表とフォントを内蔵しています。</span>
-    <a class="back-link" href="tools.html">← TOOLS に戻る</a>
+    <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。</span>
   </footer>
 </div>
 

@@ -339,6 +339,37 @@ a {
   }
 }
 
+/* ---------- Back link (fixed top-right, matching the solar-system tool) ---------- */
+
+.back-link {
+  position: fixed;
+  top: 28px;
+  right: 30px;
+  z-index: 55;
+  display: inline-block;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
 /* ---------- Theme toggle (bottom-left, matching the reference site) ---------- */
 
 .theme-toggle {
@@ -478,7 +509,7 @@ a {
 }
 
 .hero {
-  padding: 48px 0 34px;
+  padding: 40px 0 28px;
   text-align: center;
 }
 
@@ -937,9 +968,10 @@ a {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px 26px;
-  margin-top: 14px;
-  padding-top: 12px;
+  margin: 0 0 14px;
+  padding: 10px 0 12px;
   border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .filter-group {
@@ -1780,13 +1812,13 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  margin-top: 38px;
-  padding-top: 16px;
+  gap: 4px;
+  margin-top: 30px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.69rem;
-  line-height: 1.75;
+  line-height: 1.7;
   text-align: center;
 }
 
@@ -1796,21 +1828,6 @@ kbd {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.site-footer .back-link {
-  display: inline-block;
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-decoration-color: var(--line);
-  text-underline-offset: 4px;
-  transition: color 0.2s ease;
-}
-
-.site-footer .back-link:hover,
-.site-footer .back-link:focus-visible {
-  color: var(--text);
 }
 
 /* ---------- Toast ---------- */
@@ -1887,7 +1904,14 @@ kbd {
   }
 
   .hero {
-    padding: 34px 0 26px;
+    padding: 60px 0 24px;
+  }
+
+  .back-link {
+    top: 16px;
+    right: 16px;
+    padding: 8px;
+    font-size: 0.68rem;
   }
 
   .hero-kicker {
@@ -2047,6 +2071,8 @@ kbd {
   </span>
 </button>
 
+<a class="back-link" href="tools.html">ツール一覧へ戻る</a>
+
 <div class="page">
   <header class="hero">
     <p class="hero-kicker">AOZORA BUNKO — TEXT CHECKER</p>
@@ -2054,8 +2080,6 @@ kbd {
     <p class="hero-sub">青空文庫テキストチェッカー</p>
     <p class="hero-meta">
       <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>LOCAL ONLY — 外部送信なし</span>
-      <span class="hero-meta-sep" aria-hidden="true">/</span>
-      <span class="meta-part">RUBY / NOTES / KANA / HALF-WIDTH / JIS X 0208</span>
     </p>
   </header>
 
@@ -2131,27 +2155,7 @@ kbd {
       </div>
 
       <div id="resultsBody">
-        <div class="stats" id="stats" role="group" aria-label="重要度で絞り込み（クリックで警告レベルを切り替え）">
-          <button type="button" class="stat stat-all is-active" data-sev="all" aria-pressed="true">
-            <span class="stat-label"><span class="stat-en">ALL</span><span class="stat-jp">検出件数</span></span>
-            <span class="stat-num" id="statAll">0</span>
-          </button>
-          <button type="button" class="stat stat-error" data-sev="error" aria-pressed="false">
-            <span class="stat-label"><span class="stat-en">ERROR</span><span class="stat-jp">エラー</span></span>
-            <span class="stat-num" id="statError">0</span>
-          </button>
-          <button type="button" class="stat stat-warning" data-sev="warning" aria-pressed="false">
-            <span class="stat-label"><span class="stat-en">WARN</span><span class="stat-jp">注意</span></span>
-            <span class="stat-num" id="statWarning">0</span>
-          </button>
-          <button type="button" class="stat stat-info" data-sev="info" aria-pressed="false">
-            <span class="stat-label"><span class="stat-en">INFO</span><span class="stat-jp">情報</span></span>
-            <span class="stat-num" id="statInfo">0</span>
-          </button>
-        </div>
-
         <div class="detect-filters result-filters" aria-label="検出結果の絞り込み">
-          <span class="filter-note">重要度カードをクリックするか、下のチップで結果を絞り込めます</span>
           <div class="filter-group" role="group" aria-labelledby="detectCatLabel">
             <span class="filter-label" id="detectCatLabel"><span class="label-en">TYPE</span>問題の種類</span>
             <div class="chip-row" id="detectCategories">
@@ -2215,8 +2219,7 @@ kbd {
 
   <footer class="site-footer">
     <span class="footer-en">LOCAL PROCESSING ONLY — NOTHING LEAVES THIS BROWSER</span>
-    <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。JIS X 0208 判定表とフォントを内蔵しています。</span>
-    <a class="back-link" href="tools.html">← TOOLS に戻る</a>
+    <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。</span>
   </footer>
 </div>
 
@@ -3091,11 +3094,6 @@ kbd {
     resultsBody: $('resultsBody'),
     staleBanner: $('staleBanner'),
     resultStatus: $('resultStatus'),
-    stats: $('stats'),
-    statAll: $('statAll'),
-    statError: $('statError'),
-    statWarning: $('statWarning'),
-    statInfo: $('statInfo'),
     highlightView: $('highlightView'),
     issuesList: $('issuesList'),
     issuesShown: $('issuesShown'),
@@ -3466,27 +3464,6 @@ kbd {
     );
   }
 
-  function severitySelectionState() {
-    const enabled = [];
-    if (state.severities.error) enabled.push('error');
-    if (state.severities.warning) enabled.push('warning');
-    if (state.severities.info) enabled.push('info');
-    if (enabled.length === 3) return 'all';
-    if (enabled.length === 1) return enabled[0];
-    return 'custom';
-  }
-
-  function updateFilterButtons() {
-    const current = severitySelectionState();
-    const buttons = els.stats.querySelectorAll('.stat');
-    for (let i = 0; i < buttons.length; i++) {
-      const btn = buttons[i];
-      const active = btn.dataset.sev === current;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    }
-  }
-
   function updateNav() {
     const filtered = getFilteredIssues();
     const total = filtered.length;
@@ -3514,8 +3491,6 @@ kbd {
     } else {
       els.issuesShown.textContent = formatNumber(filtered.length) + ' / ' + formatNumber(state.issues.length) + '件';
     }
-
-    updateFilterButtons();
 
     if (state.issues.length === 0) {
       els.issuesList.innerHTML =
@@ -3558,15 +3533,10 @@ kbd {
   }
 
   function updateSummary() {
-    updateFilterCounts();
     const counts = { error: 0, warning: 0, info: 0 };
     for (let i = 0; i < state.issues.length; i++) counts[state.issues[i].severity]++;
     const total = state.issues.length;
-
-    els.statAll.textContent = formatNumber(total);
-    els.statError.textContent = formatNumber(counts.error);
-    els.statWarning.textContent = formatNumber(counts.warning);
-    els.statInfo.textContent = formatNumber(counts.info);
+    updateFilterCounts();
 
     if (total === 0) {
       els.resultStatus.className = 'status-pill is-ok';
@@ -3576,9 +3546,7 @@ kbd {
 
     let stateClass = 'is-warn';
     if (counts.error > 0) stateClass = 'is-error';
-    const text =
-      formatNumber(total) + '件を検出しました（エラー ' + formatNumber(counts.error) +
-      '・注意 ' + formatNumber(counts.warning) + '・情報 ' + formatNumber(counts.info) + '）';
+    const text = formatNumber(total) + '件を検出しました';
     els.resultStatus.className = 'status-pill ' + stateClass;
     els.resultStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span><span>' + escapeHtml(text) + '</span>';
   }
@@ -3803,21 +3771,12 @@ kbd {
     );
   }
 
-  function syncSeverityChips() {
-    const sevInputs = els.detectSeverities.querySelectorAll('input[type="checkbox"]');
-    for (let i = 0; i < sevInputs.length; i++) {
-      sevInputs[i].checked = state.severities[sevInputs[i].value] !== false;
-    }
-  }
-
   function syncDetectionFilters() {
     const next = readDetectionFilters();
     state.categories = next.categories;
     state.severities = next.severities;
     if (!els.results.hidden && !state.stale) {
       applyFilterChange();
-    } else {
-      updateFilterButtons();
     }
   }
 
@@ -4041,22 +4000,6 @@ kbd {
     });
     window.addEventListener('blur', endDrag);
 
-    // Severity summary cards act as quick presets for the LEVEL chips.
-    els.stats.addEventListener('click', function (event) {
-      const btn = event.target.closest ? event.target.closest('.stat') : null;
-      if (!btn || state.stale) return;
-      const sev = btn.dataset.sev;
-      const current = severitySelectionState();
-      if ((sev === 'all' && current === 'all') || (sev !== 'all' && current === sev)) return;
-      if (sev === 'all') {
-        state.severities = { error: true, warning: true, info: true };
-      } else {
-        state.severities = { error: sev === 'error', warning: sev === 'warning', info: sev === 'info' };
-      }
-      syncSeverityChips();
-      applyFilterChange();
-    });
-
     els.issuesList.addEventListener('click', function (event) {
       const btn = event.target.closest ? event.target.closest('.issue') : null;
       if (!btn) return;
@@ -4078,7 +4021,6 @@ kbd {
     const initialFilters = readDetectionFilters();
     state.categories = initialFilters.categories;
     state.severities = initialFilters.severities;
-    updateFilterButtons();
     updateThemeButton();
     updateFileInfo();
     updateCounts();

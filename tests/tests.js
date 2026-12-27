@@ -532,8 +532,8 @@
     if (lines !== expected.lineStarts.length) return 'line count ' + lines + ' vs ' + expected.lineStarts.length;
     const issueBtns = issueList.querySelectorAll('.issue').length;
     if (issueBtns !== expected.issues.length) return 'issue buttons ' + issueBtns + ' vs ' + expected.issues.length;
-    if (document.getElementById('statAll').textContent !== String(expected.issues.length)) return 'statAll mismatch';
-    if (document.getElementById('statError').textContent !== String(expected.issues.filter(function (i) { return i.severity === 'error'; }).length)) return 'statError mismatch';
+    const errChip = document.querySelector('[data-count-severity="error"]');
+    if (!errChip || errChip.textContent !== String(expected.issues.filter(function (i) { return i.severity === 'error'; }).length)) return 'error count chip mismatch';
     if (highlight.querySelectorAll('.hl-seg.m-ruby').length === 0) return 'no ruby highlight segments';
     if (highlight.querySelectorAll('.hl-seg.m-kana').length === 0) return 'no kana mix highlight segments';
     if (highlight.querySelectorAll('.hl-seg.m-half').length === 0) return 'no half-width highlight segments';
@@ -557,16 +557,22 @@
     return true;
   });
 
-  test('severity filter filters issue list', function () {
-    const errorStat = document.querySelector('.stat[data-sev="error"]');
-    errorStat.click();
+  test('level chips filter issue list and highlight', function () {
+    const warn = document.querySelector('#detectSeverities input[value="warning"]');
+    const info = document.querySelector('#detectSeverities input[value="info"]');
+    warn.checked = false;
+    info.checked = false;
+    warn.dispatchEvent(new Event('change', { bubbles: true }));
     const st = app.getState();
     const count = issueList.querySelectorAll('.issue').length;
     const expected = st.issues.filter(function (i) { return i.severity === 'error'; }).length;
     if (count !== expected) return 'filtered count ' + count + ' vs ' + expected;
-    if (document.getElementById('statAll').textContent !== String(st.issues.length)) return 'global stat changed by filter';
-    document.querySelector('.stat[data-sev="all"]').click();
-    return issueList.querySelectorAll('.issue').length === st.issues.length ? true : 'all filter did not restore';
+    if (issueList.querySelectorAll('.issue.sev-warning, .issue.sev-info').length !== 0) return 'non-error issue rendered';
+    if (highlight.querySelector('.hl-seg.m-half')) return 'warning highlight remains';
+    warn.checked = true;
+    info.checked = true;
+    warn.dispatchEvent(new Event('change', { bubbles: true }));
+    return issueList.querySelectorAll('.issue').length === st.issues.length ? true : 'level filter did not restore';
   });
 
   test('type filter chips filter issue list and highlight after output', function () {
@@ -578,7 +584,6 @@
     const expected = st.issues.filter(function (i) { return i.category !== 'half'; }).length;
     if (count !== expected) return 'filtered count ' + count + ' vs ' + expected;
     if (highlight.querySelectorAll('.hl-seg.m-half').length !== 0) return 'half highlight remains after filtering';
-    if (document.getElementById('statAll').textContent !== String(st.issues.length)) return 'global total changed by filter';
     if (resultsEl.classList.contains('is-stale')) return 'filter toggle should not mark results stale';
     half.checked = true;
     half.dispatchEvent(new Event('change', { bubbles: true }));
@@ -738,7 +743,7 @@
     const st = app.getState();
     if (st.issues.length !== 1) return 'issue count ' + st.issues.length;
     if (st.issues[0].line !== 7) return 'issue line ' + st.issues[0].line;
-    if (document.getElementById('statAll').textContent !== '1') return 'statAll ' + document.getElementById('statAll').textContent;
+    if (document.getElementById('issuesShown').textContent !== '1件') return 'issuesShown ' + document.getElementById('issuesShown').textContent;
     const lines = highlight.querySelectorAll('.hl-line');
     if (lines.length !== 14) return 'line count ' + lines.length;
     const excluded = [1, 2, 3, 4, 5, 6, 12, 13, 14];
@@ -807,7 +812,7 @@
     const st = app.getState();
     const baseline = st.issues.length;
     if (baseline < 5) return 'expected all issues detected: ' + baseline;
-    const statAllBefore = document.getElementById('statAll').textContent;
+    const errorChipBefore = document.querySelector('[data-count-severity="error"]').textContent;
     const allKana = st.kanaMarks.length;
     if (allKana === 0) return 'expected kana marks';
 
@@ -816,7 +821,7 @@
     half.dispatchEvent(new Event('change', { bubbles: true }));
     if (resultsEl.classList.contains('is-stale')) return 'filter toggle marked results stale';
     if (st.issues.length !== baseline) return 'detected issues changed by filter: ' + st.issues.length + ' vs ' + baseline;
-    if (document.getElementById('statAll').textContent !== statAllBefore) return 'total summary changed';
+    if (document.querySelector('[data-count-severity="error"]').textContent !== errorChipBefore) return 'level totals changed by filter';
     if (!st.issues.some(function (it) { return it.category === 'half'; })) return 'full detection result lost half issues';
     if (app.getFilteredIssues().some(function (it) { return it.category === 'half'; })) return 'filtered issues still include half';
     const expectedHalfOff = baseline - st.issues.filter(function (it) { return it.category === 'half'; }).length;
@@ -851,7 +856,7 @@
     if (st.issues.length !== baseline) return 'detection result lost when all filters off';
     if (issueList.querySelectorAll('.issue').length !== 0) return 'issues displayed with all filters off';
     if (issueList.textContent.indexOf('NO MATCH') === -1) return 'NO MATCH state missing';
-    if (document.getElementById('statAll').textContent !== statAllBefore) return 'statAll changed with all filters off';
+    if (document.querySelector('[data-count-severity="error"]').textContent !== errorChipBefore) return 'level totals changed with all filters off';
     if (highlight.querySelectorAll('.hl-seg').length !== 0) return 'highlights remain with all filters off';
 
     for (let i = 0; i < all.length; i++) all[i].checked = true;
@@ -893,8 +898,6 @@
         return 'severity count ' + sevKeys[i] + ': ' + (node && node.textContent) + ' vs ' + sevExpected[sevKeys[i]];
       }
     }
-    if (document.getElementById('statAll').textContent !== String(st.issues.length)) return 'statAll mismatch';
-
     const half = document.querySelector('#detectCategories input[value="half"]');
     half.checked = false;
     half.dispatchEvent(new Event('change', { bubbles: true }));
@@ -906,6 +909,18 @@
     app.clearAll();
     const nodes = document.querySelectorAll('.chip-count');
     for (let i = 0; i < nodes.length; i++) if (nodes[i].textContent !== '0') return 'counts not reset after clear: ' + nodes[i].textContent;
+    return true;
+  });
+
+  test('back link is fixed top-right outside the page like the solar-system tool', function () {
+    const link = document.querySelector('body > a.back-link');
+    if (!link) return 'back link is not a direct child of body';
+    if (link.getAttribute('href') !== 'tools.html') return 'href: ' + link.getAttribute('href');
+    if (link.textContent.indexOf('ツール一覧へ戻る') === -1) return 'label: ' + link.textContent;
+    const cs = getComputedStyle(link);
+    if (cs.position !== 'fixed') return 'position: ' + cs.position;
+    if (cs.top === 'auto' || cs.right === 'auto') return 'not anchored top-right';
+    if (document.querySelector('.site-footer .back-link')) return 'old footer back link remains';
     return true;
   });
 
