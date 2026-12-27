@@ -451,6 +451,49 @@
     return true;
   });
 
+  /* ---------- problem type / severity filters ---------- */
+
+  const FILTER_SAMPLE = [
+    '漢字《かんじ',          // line 1: ruby.unclosed (error)
+    '［＃改ページ',          // line 2: note.unclosed (error)
+    '彼はコンピュータヘ行く。', // line 3: kana.particle (warning)
+    '半角 ABC',             // line 4: half.space / half.alnum (warning)
+    '😀',                   // line 5: jis.outside (warning)
+    '[#メモ]'                // line 6: note.malformed-open (info)
+  ].join('\n');
+
+  test('problem type filter excludes only disabled categories', function () {
+    const all = core.analyzeText(FILTER_SAMPLE);
+    const cats = {};
+    for (let i = 0; i < all.issues.length; i++) cats[all.issues[i].category] = true;
+    if (Object.keys(cats).sort().join(',') !== 'half,jis,kana,note,ruby') return 'sample categories: ' + Object.keys(cats).join(',');
+
+    const noHalf = core.analyzeText(FILTER_SAMPLE, { categories: { half: false } });
+    if (noHalf.issues.some(function (it) { return it.category === 'half'; })) return 'half issues remain';
+    if (noHalf.issues.length !== all.issues.length - all.issues.filter(function (it) { return it.category === 'half'; }).length) return 'unexpected count change';
+
+    const onlyRuby = core.analyzeText(FILTER_SAMPLE, { categories: { ruby: true, note: false, kana: false, half: false, jis: false } });
+    if (!onlyRuby.issues.length || onlyRuby.issues.some(function (it) { return it.category !== 'ruby'; })) return 'only ruby failed';
+    if (onlyRuby.kanaMarks.length !== 0) return 'kana marks remain when kana disabled';
+    return true;
+  });
+
+  test('severity level filter excludes only disabled levels', function () {
+    const all = core.analyzeText(FILTER_SAMPLE);
+    const noWarn = core.analyzeText(FILTER_SAMPLE, { severities: { warning: false } });
+    if (noWarn.issues.some(function (it) { return it.severity === 'warning'; })) return 'warning issues remain';
+    if (!noWarn.issues.some(function (it) { return it.severity === 'error'; })) return 'error issues missing';
+    if (!noWarn.issues.some(function (it) { return it.severity === 'info'; })) return 'info issues missing';
+
+    const errorOnly = core.analyzeText(FILTER_SAMPLE, { severities: { error: true, warning: false, info: false } });
+    if (!errorOnly.issues.length || errorOnly.issues.some(function (it) { return it.severity !== 'error'; })) return 'error only failed';
+    if (errorOnly.issues.length !== all.issues.filter(function (it) { return it.severity === 'error'; }).length) return 'error count mismatch';
+
+    const none = core.analyzeText(FILTER_SAMPLE, { severities: { error: false, warning: false, info: false } });
+    if (none.issues.length !== 0) return 'all severities disabled still returned issues';
+    return true;
+  });
+
   /* ---------- DOM integration ---------- */
 
   const input = document.getElementById('inputText');
@@ -733,6 +776,79 @@
     app.clearAll();
     cb.checked = true;
     cb.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  });
+
+  test('detection filter controls exist with all types and levels enabled by default', function () {
+    const cats = document.querySelectorAll('#detectCategories input[type="checkbox"]');
+    const sevs = document.querySelectorAll('#detectSeverities input[type="checkbox"]');
+    if (cats.length !== 5) return 'category filter count: ' + cats.length;
+    if (sevs.length !== 3) return 'severity filter count: ' + sevs.length;
+    for (let i = 0; i < cats.length; i++) if (!cats[i].checked) return 'category not checked by default: ' + cats[i].value;
+    for (let i = 0; i < sevs.length; i++) if (!sevs[i].checked) return 'severity not checked by default: ' + sevs[i].value;
+    const text = document.querySelector('.detect-filters').textContent;
+    const labels = ['ルビ', '注記', 'かな混在', '半角文字', 'JIS X 0208外', 'エラー', '注意', '情報'];
+    for (let i = 0; i < labels.length; i++) if (text.indexOf(labels[i]) === -1) return 'missing label: ' + labels[i];
+    return true;
+  });
+
+  test('toggling detection filters marks stale and recheck reflects selection', function () {
+    app.clearAll();
+    const allInputs = document.querySelectorAll('.detect-filters input[type="checkbox"]');
+    for (let i = 0; i < allInputs.length; i++) allInputs[i].checked = true;
+    document.getElementById('detectCategories').dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('detectSeverities').dispatchEvent(new Event('change', { bubbles: true }));
+
+    setInput(FILTER_SAMPLE);
+    checkBtn.click();
+    const baseline = app.getState().issues.length;
+
+    const half = document.querySelector('#detectCategories input[value="half"]');
+    half.checked = false;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!resultsEl.classList.contains('is-stale')) return 'not marked stale after category toggle';
+    half.checked = true;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
+    if (resultsEl.classList.contains('is-stale')) return 'stale not cleared when restored';
+    half.checked = false;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
+    checkBtn.click();
+    let st = app.getState();
+    if (st.issues.some(function (it) { return it.category === 'half'; })) return 'half issues remain';
+    if (st.issues.length !== core.analyzeText(FILTER_SAMPLE, { categories: { half: false } }).issues.length) return 'category filter count mismatch';
+    if (st.issues.length === baseline) return 'half filter did not change count';
+    // Restore half and disable warning level instead.
+    half.checked = true;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
+    const warn = document.querySelector('#detectSeverities input[value="warning"]');
+    warn.checked = false;
+    warn.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!resultsEl.classList.contains('is-stale')) return 'not marked stale after severity toggle';
+    checkBtn.click();
+    st = app.getState();
+    if (st.issues.some(function (it) { return it.severity === 'warning'; })) return 'warning issue remains';
+    if (st.issues.length !== core.analyzeText(FILTER_SAMPLE, { severities: { warning: false } }).issues.length) return 'severity filter count mismatch';
+
+    const kana = document.querySelector('#detectCategories input[value="kana"]');
+    kana.checked = false;
+    kana.dispatchEvent(new Event('change', { bubbles: true }));
+    checkBtn.click();
+    st = app.getState();
+    if (st.kanaMarks.length !== 0) return 'kana marks remain when kana category disabled';
+    if (highlight.querySelector('.hl-seg.kana-k, .hl-seg.kana-h')) return 'kana highlight remains when kana category disabled';
+
+    // Disable remaining types/levels: zero issues rendered.
+    const remain = document.querySelectorAll('.detect-filters input[type="checkbox"]');
+    for (let i = 0; i < remain.length; i++) remain[i].checked = false;
+    document.getElementById('detectCategories').dispatchEvent(new Event('change', { bubbles: true }));
+    checkBtn.click();
+    if (app.getState().issues.length !== 0) return 'issues remain with all filters off';
+    if (document.getElementById('statAll').textContent !== '0') return 'statAll not zero with all filters off';
+
+    for (let i = 0; i < remain.length; i++) remain[i].checked = true;
+    document.getElementById('detectCategories').dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('detectSeverities').dispatchEvent(new Event('change', { bubbles: true }));
+    app.clearAll();
     return true;
   });
 

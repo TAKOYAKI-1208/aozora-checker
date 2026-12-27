@@ -20,6 +20,8 @@
     dropzone: $('dropzone'),
     inputText: $('inputText'),
     excludeBoilerplate: $('excludeBoilerplate'),
+    detectCategories: $('detectCategories'),
+    detectSeverities: $('detectSeverities'),
     encodingSelect: $('encodingSelect'),
     fileInput: $('fileInput'),
     pickFileBtn: $('pickFileBtn'),
@@ -55,6 +57,8 @@
     fileSize: 0,
     encodingMode: 'auto',
     excludeBoilerplate: true,
+    categories: { ruby: true, note: true, kana: true, half: true, jis: true },
+    severities: { error: true, warning: true, info: true },
     encoding: null,
     encodingLabel: '',
     replacements: 0,
@@ -65,6 +69,7 @@
     lineStarts: [],
     checkedText: '',
     checkedExcludeBoilerplate: true,
+    checkedDetectionKey: '',
     filterSev: 'all',
     filterCat: 'all',
     selectedId: null,
@@ -602,12 +607,17 @@
     }
     clearInputError();
 
-    const result = analyzeText(text, { excludeBoilerplate: state.excludeBoilerplate });
+    const result = analyzeText(text, {
+      excludeBoilerplate: state.excludeBoilerplate,
+      categories: state.categories,
+      severities: state.severities
+    });
     state.issues = result.issues;
     state.kanaMarks = result.kanaMarks;
     state.lineStarts = result.lineStarts;
     state.checkedText = text;
     state.checkedExcludeBoilerplate = state.excludeBoilerplate;
+    state.checkedDetectionKey = detectionKey(state.categories, state.severities);
     state.filterSev = 'all';
     state.filterCat = 'all';
     state.selectedId = null;
@@ -641,10 +651,7 @@
     updateButtons();
 
     if (!els.results.hidden) {
-      setStale(
-        value !== state.checkedText ||
-        state.excludeBoilerplate !== state.checkedExcludeBoilerplate
-      );
+      setStale(isInputStale());
       updateNav();
     }
   }
@@ -714,6 +721,50 @@
     }
   }
 
+  function readDetectionFilters() {
+    const categories = {};
+    const severities = {};
+    const catInputs = els.detectCategories.querySelectorAll('input[type="checkbox"]');
+    for (let i = 0; i < catInputs.length; i++) categories[catInputs[i].value] = catInputs[i].checked;
+    const sevInputs = els.detectSeverities.querySelectorAll('input[type="checkbox"]');
+    for (let i = 0; i < sevInputs.length; i++) severities[sevInputs[i].value] = sevInputs[i].checked;
+    for (let i = 0; i < CATEGORY_ORDER.length; i++) {
+      if (!(CATEGORY_ORDER[i] in categories)) categories[CATEGORY_ORDER[i]] = true;
+    }
+    if (!('error' in severities)) severities.error = true;
+    if (!('warning' in severities)) severities.warning = true;
+    if (!('info' in severities)) severities.info = true;
+    return { categories: categories, severities: severities };
+  }
+
+  function detectionKey(categories, severities) {
+    let key = '';
+    for (let i = 0; i < CATEGORY_ORDER.length; i++) key += categories[CATEGORY_ORDER[i]] ? '1' : '0';
+    key += '|';
+    key += severities.error ? '1' : '0';
+    key += severities.warning ? '1' : '0';
+    key += severities.info ? '1' : '0';
+    return key;
+  }
+
+  function isInputStale() {
+    return (
+      els.inputText.value !== state.checkedText ||
+      state.excludeBoilerplate !== state.checkedExcludeBoilerplate ||
+      detectionKey(state.categories, state.severities) !== state.checkedDetectionKey
+    );
+  }
+
+  function syncDetectionFilters() {
+    const next = readDetectionFilters();
+    state.categories = next.categories;
+    state.severities = next.severities;
+    if (!els.results.hidden) {
+      setStale(isInputStale());
+      updateNav();
+    }
+  }
+
   function onEncodingChange() {
     if (!state.bytes) return;
     state.encodingMode = els.encodingSelect.value;
@@ -726,12 +777,13 @@
   function onExcludeBoilerplateChange() {
     state.excludeBoilerplate = !!els.excludeBoilerplate.checked;
     if (!els.results.hidden) {
-      setStale(
-        els.inputText.value !== state.checkedText ||
-        state.excludeBoilerplate !== state.checkedExcludeBoilerplate
-      );
+      setStale(isInputStale());
       updateNav();
     }
+  }
+
+  function onDetectionFilterChange() {
+    syncDetectionFilters();
   }
 
   function clearAll() {
@@ -884,6 +936,8 @@
     els.clearBtn.addEventListener('click', clearAll);
     els.encodingSelect.addEventListener('change', onEncodingChange);
     els.excludeBoilerplate.addEventListener('change', onExcludeBoilerplateChange);
+    els.detectCategories.addEventListener('change', onDetectionFilterChange);
+    els.detectSeverities.addEventListener('change', onDetectionFilterChange);
 
     els.pickFileBtn.addEventListener('click', function () {
       els.fileInput.click();
@@ -965,6 +1019,10 @@
 
   function init() {
     state.excludeBoilerplate = !!(els.excludeBoilerplate && els.excludeBoilerplate.checked);
+    const initialFilters = readDetectionFilters();
+    state.categories = initialFilters.categories;
+    state.severities = initialFilters.severities;
+    state.checkedDetectionKey = detectionKey(state.categories, state.severities);
     updateThemeButton();
     updateFileInfo();
     updateCounts();

@@ -663,6 +663,8 @@
   function analyzeText(text, options) {
     const opts = options || {};
     const excludeBoilerplate = opts.excludeBoilerplate === true;
+    const categories = opts.categories || null;
+    const severities = opts.severities || null;
     const lineStarts = buildLineStarts(text);
     const issues = [];
     const kanaMarks = [];
@@ -675,16 +677,22 @@
     const excluded = excludeBoilerplate
       ? detectExcludedLines(text, lineStarts)
       : new Array(lineStarts.length).fill(false);
+    const kanaEnabled = !categories || categories.kana !== false;
 
-    if (excludeBoilerplate) {
-      for (let i = issues.length - 1; i >= 0; i--) {
-        const lineIndex = lineIndexForOffset(lineStarts, issues[i].start);
-        if (excluded[lineIndex]) issues.splice(i, 1);
+    for (let i = issues.length - 1; i >= 0; i--) {
+      const it = issues[i];
+      const lineIndex = lineIndexForOffset(lineStarts, it.start);
+      if (
+        excluded[lineIndex] ||
+        (categories && categories[it.category] === false) ||
+        (severities && severities[it.severity] === false)
+      ) {
+        issues.splice(i, 1);
       }
-      for (let i = kanaMarks.length - 1; i >= 0; i--) {
-        const lineIndex = lineIndexForOffset(lineStarts, kanaMarks[i].start);
-        if (excluded[lineIndex]) kanaMarks.splice(i, 1);
-      }
+    }
+    for (let i = kanaMarks.length - 1; i >= 0; i--) {
+      const lineIndex = lineIndexForOffset(lineStarts, kanaMarks[i].start);
+      if (excluded[lineIndex] || !kanaEnabled) kanaMarks.splice(i, 1);
     }
 
     issues.sort((a, b) => a.start - b.start || a.end - b.end || SEV_RANK[a.severity] - SEV_RANK[b.severity]);

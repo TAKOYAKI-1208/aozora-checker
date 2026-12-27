@@ -932,6 +932,86 @@ a {
   transform: translateY(-1px);
 }
 
+.detect-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.filter-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  user-select: none;
+}
+
+.filter-chip input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.filter-chip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.filter-chip:hover input:not(:checked) + span {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.filter-chip input:checked + span {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.filter-chip input:focus-visible + span {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .input-actions {
   display: flex;
   align-items: center;
@@ -2008,6 +2088,27 @@ kbd {
         <button type="button" class="text-btn" id="pickFileBtn">ファイルを選択</button>
       </div>
 
+      <div class="detect-filters">
+        <div class="filter-group" role="group" aria-labelledby="detectCatLabel">
+          <span class="filter-label" id="detectCatLabel"><span class="label-en">TYPE</span>検出する種類</span>
+          <div class="chip-row" id="detectCategories">
+            <label class="filter-chip"><input type="checkbox" value="ruby" checked><span>ルビ</span></label>
+            <label class="filter-chip"><input type="checkbox" value="note" checked><span>注記</span></label>
+            <label class="filter-chip"><input type="checkbox" value="kana" checked><span>かな混在</span></label>
+            <label class="filter-chip"><input type="checkbox" value="half" checked><span>半角文字</span></label>
+            <label class="filter-chip"><input type="checkbox" value="jis" checked><span>JIS X 0208外</span></label>
+          </div>
+        </div>
+        <div class="filter-group" role="group" aria-labelledby="detectSevLabel">
+          <span class="filter-label" id="detectSevLabel"><span class="label-en">LEVEL</span>警告レベル</span>
+          <div class="chip-row" id="detectSeverities">
+            <label class="filter-chip"><input type="checkbox" value="error" checked><span>エラー</span></label>
+            <label class="filter-chip"><input type="checkbox" value="warning" checked><span>注意</span></label>
+            <label class="filter-chip"><input type="checkbox" value="info" checked><span>情報</span></label>
+          </div>
+        </div>
+      </div>
+
       <div class="input-actions">
         <button type="button" class="btn btn-primary" id="checkBtn" disabled>
           <span>チェック実行</span>
@@ -2784,6 +2885,8 @@ kbd {
   function analyzeText(text, options) {
     const opts = options || {};
     const excludeBoilerplate = opts.excludeBoilerplate === true;
+    const categories = opts.categories || null;
+    const severities = opts.severities || null;
     const lineStarts = buildLineStarts(text);
     const issues = [];
     const kanaMarks = [];
@@ -2796,16 +2899,22 @@ kbd {
     const excluded = excludeBoilerplate
       ? detectExcludedLines(text, lineStarts)
       : new Array(lineStarts.length).fill(false);
+    const kanaEnabled = !categories || categories.kana !== false;
 
-    if (excludeBoilerplate) {
-      for (let i = issues.length - 1; i >= 0; i--) {
-        const lineIndex = lineIndexForOffset(lineStarts, issues[i].start);
-        if (excluded[lineIndex]) issues.splice(i, 1);
+    for (let i = issues.length - 1; i >= 0; i--) {
+      const it = issues[i];
+      const lineIndex = lineIndexForOffset(lineStarts, it.start);
+      if (
+        excluded[lineIndex] ||
+        (categories && categories[it.category] === false) ||
+        (severities && severities[it.severity] === false)
+      ) {
+        issues.splice(i, 1);
       }
-      for (let i = kanaMarks.length - 1; i >= 0; i--) {
-        const lineIndex = lineIndexForOffset(lineStarts, kanaMarks[i].start);
-        if (excluded[lineIndex]) kanaMarks.splice(i, 1);
-      }
+    }
+    for (let i = kanaMarks.length - 1; i >= 0; i--) {
+      const lineIndex = lineIndexForOffset(lineStarts, kanaMarks[i].start);
+      if (excluded[lineIndex] || !kanaEnabled) kanaMarks.splice(i, 1);
     }
 
     issues.sort((a, b) => a.start - b.start || a.end - b.end || SEV_RANK[a.severity] - SEV_RANK[b.severity]);
@@ -2964,6 +3073,8 @@ kbd {
     dropzone: $('dropzone'),
     inputText: $('inputText'),
     excludeBoilerplate: $('excludeBoilerplate'),
+    detectCategories: $('detectCategories'),
+    detectSeverities: $('detectSeverities'),
     encodingSelect: $('encodingSelect'),
     fileInput: $('fileInput'),
     pickFileBtn: $('pickFileBtn'),
@@ -2999,6 +3110,8 @@ kbd {
     fileSize: 0,
     encodingMode: 'auto',
     excludeBoilerplate: true,
+    categories: { ruby: true, note: true, kana: true, half: true, jis: true },
+    severities: { error: true, warning: true, info: true },
     encoding: null,
     encodingLabel: '',
     replacements: 0,
@@ -3009,6 +3122,7 @@ kbd {
     lineStarts: [],
     checkedText: '',
     checkedExcludeBoilerplate: true,
+    checkedDetectionKey: '',
     filterSev: 'all',
     filterCat: 'all',
     selectedId: null,
@@ -3546,12 +3660,17 @@ kbd {
     }
     clearInputError();
 
-    const result = analyzeText(text, { excludeBoilerplate: state.excludeBoilerplate });
+    const result = analyzeText(text, {
+      excludeBoilerplate: state.excludeBoilerplate,
+      categories: state.categories,
+      severities: state.severities
+    });
     state.issues = result.issues;
     state.kanaMarks = result.kanaMarks;
     state.lineStarts = result.lineStarts;
     state.checkedText = text;
     state.checkedExcludeBoilerplate = state.excludeBoilerplate;
+    state.checkedDetectionKey = detectionKey(state.categories, state.severities);
     state.filterSev = 'all';
     state.filterCat = 'all';
     state.selectedId = null;
@@ -3585,10 +3704,7 @@ kbd {
     updateButtons();
 
     if (!els.results.hidden) {
-      setStale(
-        value !== state.checkedText ||
-        state.excludeBoilerplate !== state.checkedExcludeBoilerplate
-      );
+      setStale(isInputStale());
       updateNav();
     }
   }
@@ -3658,6 +3774,50 @@ kbd {
     }
   }
 
+  function readDetectionFilters() {
+    const categories = {};
+    const severities = {};
+    const catInputs = els.detectCategories.querySelectorAll('input[type="checkbox"]');
+    for (let i = 0; i < catInputs.length; i++) categories[catInputs[i].value] = catInputs[i].checked;
+    const sevInputs = els.detectSeverities.querySelectorAll('input[type="checkbox"]');
+    for (let i = 0; i < sevInputs.length; i++) severities[sevInputs[i].value] = sevInputs[i].checked;
+    for (let i = 0; i < CATEGORY_ORDER.length; i++) {
+      if (!(CATEGORY_ORDER[i] in categories)) categories[CATEGORY_ORDER[i]] = true;
+    }
+    if (!('error' in severities)) severities.error = true;
+    if (!('warning' in severities)) severities.warning = true;
+    if (!('info' in severities)) severities.info = true;
+    return { categories: categories, severities: severities };
+  }
+
+  function detectionKey(categories, severities) {
+    let key = '';
+    for (let i = 0; i < CATEGORY_ORDER.length; i++) key += categories[CATEGORY_ORDER[i]] ? '1' : '0';
+    key += '|';
+    key += severities.error ? '1' : '0';
+    key += severities.warning ? '1' : '0';
+    key += severities.info ? '1' : '0';
+    return key;
+  }
+
+  function isInputStale() {
+    return (
+      els.inputText.value !== state.checkedText ||
+      state.excludeBoilerplate !== state.checkedExcludeBoilerplate ||
+      detectionKey(state.categories, state.severities) !== state.checkedDetectionKey
+    );
+  }
+
+  function syncDetectionFilters() {
+    const next = readDetectionFilters();
+    state.categories = next.categories;
+    state.severities = next.severities;
+    if (!els.results.hidden) {
+      setStale(isInputStale());
+      updateNav();
+    }
+  }
+
   function onEncodingChange() {
     if (!state.bytes) return;
     state.encodingMode = els.encodingSelect.value;
@@ -3670,12 +3830,13 @@ kbd {
   function onExcludeBoilerplateChange() {
     state.excludeBoilerplate = !!els.excludeBoilerplate.checked;
     if (!els.results.hidden) {
-      setStale(
-        els.inputText.value !== state.checkedText ||
-        state.excludeBoilerplate !== state.checkedExcludeBoilerplate
-      );
+      setStale(isInputStale());
       updateNav();
     }
+  }
+
+  function onDetectionFilterChange() {
+    syncDetectionFilters();
   }
 
   function clearAll() {
@@ -3828,6 +3989,8 @@ kbd {
     els.clearBtn.addEventListener('click', clearAll);
     els.encodingSelect.addEventListener('change', onEncodingChange);
     els.excludeBoilerplate.addEventListener('change', onExcludeBoilerplateChange);
+    els.detectCategories.addEventListener('change', onDetectionFilterChange);
+    els.detectSeverities.addEventListener('change', onDetectionFilterChange);
 
     els.pickFileBtn.addEventListener('click', function () {
       els.fileInput.click();
@@ -3909,6 +4072,10 @@ kbd {
 
   function init() {
     state.excludeBoilerplate = !!(els.excludeBoilerplate && els.excludeBoilerplate.checked);
+    const initialFilters = readDetectionFilters();
+    state.categories = initialFilters.categories;
+    state.severities = initialFilters.severities;
+    state.checkedDetectionKey = detectionKey(state.categories, state.severities);
     updateThemeButton();
     updateFileInfo();
     updateCounts();
