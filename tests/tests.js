@@ -862,6 +862,53 @@
     return true;
   });
 
+  test('filter chips show total counts for every problem type and severity level', function () {
+    app.clearAll();
+    const all = document.querySelectorAll('.detect-filters input[type="checkbox"]');
+    for (let i = 0; i < all.length; i++) all[i].checked = true;
+    document.getElementById('detectCategories').dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('detectSeverities').dispatchEvent(new Event('change', { bubbles: true }));
+    setInput(FILTER_SAMPLE);
+    checkBtn.click();
+
+    const st = app.getState();
+    const catExpected = { ruby: 0, note: 0, kana: 0, half: 0, jis: 0 };
+    const sevExpected = { error: 0, warning: 0, info: 0 };
+    for (let i = 0; i < st.issues.length; i++) {
+      const it = st.issues[i];
+      if (it.category in catExpected) catExpected[it.category]++;
+      if (it.severity in sevExpected) sevExpected[it.severity]++;
+    }
+    const catKeys = ['ruby', 'note', 'kana', 'half', 'jis'];
+    for (let i = 0; i < catKeys.length; i++) {
+      const node = document.querySelector('[data-count-category="' + catKeys[i] + '"]');
+      if (!node || node.textContent !== String(catExpected[catKeys[i]])) {
+        return 'category count ' + catKeys[i] + ': ' + (node && node.textContent) + ' vs ' + catExpected[catKeys[i]];
+      }
+    }
+    const sevKeys = ['error', 'warning', 'info'];
+    for (let i = 0; i < sevKeys.length; i++) {
+      const node = document.querySelector('[data-count-severity="' + sevKeys[i] + '"]');
+      if (!node || node.textContent !== String(sevExpected[sevKeys[i]])) {
+        return 'severity count ' + sevKeys[i] + ': ' + (node && node.textContent) + ' vs ' + sevExpected[sevKeys[i]];
+      }
+    }
+    if (document.getElementById('statAll').textContent !== String(st.issues.length)) return 'statAll mismatch';
+
+    const half = document.querySelector('#detectCategories input[value="half"]');
+    half.checked = false;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
+    if (document.querySelector('[data-count-category="half"]').textContent !== String(catExpected.half)) return 'counts changed by filtering';
+    if (document.querySelector('[data-count-severity="warning"]').textContent !== String(sevExpected.warning)) return 'severity counts changed by filtering';
+    half.checked = true;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
+
+    app.clearAll();
+    const nodes = document.querySelectorAll('.chip-count');
+    for (let i = 0; i < nodes.length; i++) if (nodes[i].textContent !== '0') return 'counts not reset after clear: ' + nodes[i].textContent;
+    return true;
+  });
+
   test('embedded tables classify representative code points', function () {
     return core.isJisAllowed(0x6f22) && core.isJisAllowed(0x301c) && core.isJisAllowed(0xff5e) &&
       core.isJisAllowed(0x3000) && !core.isJisAllowed(0x2460) && !core.isJisAllowed(0x9ad9) && !core.isJisAllowed(0x1f600);

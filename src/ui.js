@@ -234,6 +234,7 @@
     els.nextIssue.disabled = true;
     els.issuesList.scrollTop = 0;
     els.highlightView.scrollTop = 0;
+    updateFilterCounts();
   }
 
   function getFilteredIssues() {
@@ -483,7 +484,25 @@
     updateNav();
   }
 
+  function updateFilterCounts() {
+    const counts = { ruby: 0, note: 0, kana: 0, half: 0, jis: 0, error: 0, warning: 0, info: 0 };
+    for (let i = 0; i < state.issues.length; i++) {
+      const it = state.issues[i];
+      if (it.category in counts) counts[it.category]++;
+      if (it.severity in counts) counts[it.severity]++;
+    }
+    const nodes = document.querySelectorAll('[data-count-category], [data-count-severity]');
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const key = node.hasAttribute('data-count-category')
+        ? node.getAttribute('data-count-category')
+        : node.getAttribute('data-count-severity');
+      node.textContent = formatNumber(counts[key] || 0);
+    }
+  }
+
   function updateSummary() {
+    updateFilterCounts();
     const counts = { error: 0, warning: 0, info: 0 };
     for (let i = 0; i < state.issues.length; i++) counts[state.issues[i].severity]++;
     const total = state.issues.length;
