@@ -1,0 +1,86 @@
+# 青空文庫テキストチェッカー
+
+青空文庫形式のテキストを、ブラウザの中だけで検査する単一 HTML のツールです。
+入力した本文は外部に送信されず、サーバーも使いません。
+
+公開ページ: <https://takoyaki1208.f5.si/aozora.html>
+
+## 主な機能
+
+- **ルビ・注記の検査** — `｜《》` のルビ記法、`［＃…］` の注記の閉じ忘れや対応のずれを検出
+- **かなの混在チェック** — ひらがな「へ・べ・ぺ」とカタカナ「ヘ・ベ・ペ」の使い分けを確認
+- **半角文字の検出** — 半角英数字・半角カナ・半角スペースを行単位で検出
+- **文字コードの判定** — JIS X 0208 外の文字や CP932 拡張文字を判定
+- **エンコーディング切替** — UTF-8 / Shift_JIS の自動判別と手動切り替え
+- **問題一覧** — 行番号・該当箇所・理由を一覧表示し、選択した箇所を本文上でハイライト
+- **フィルタ** — 重大度・種類での絞り込みと「前へ / 次へ」移動
+- **テーマ切替** — ライト / ダークテーマ（サイト共通の `darkModeEnabled` を使用）
+- **ファイル入力** — テキストの貼り付けに加え、`.txt` ファイルのドラッグ＆ドロップに対応
+
+## 使い方
+
+1. `index.html` をブラウザで開く（または公開ページへアクセス）
+2. 本文を貼り付けるか、`.txt` ファイルを画面にドロップ
+3. 「チェック」を押す
+4. 検出された問題を一覧から選ぶと、本文の該当箇所がハイライトされます
+
+オフラインでも動作します。フォントと JIS X 0208 の判定表は `index.html` に埋め込まれています。
+
+## 開発
+
+`index.html` は `src/` のファイルから生成されます。ビルドには Python 3 が必要です。
+
+```sh
+python tools/build.py      # src/ と fonts/ から index.html を生成
+python tests/run_tests.py  # ヘッドレス Chrome で回帰テストを実行
+```
+
+テストの実行には Chrome / Chromium / Edge のいずれかが必要です。
+別の場所のブラウザを使う場合は環境変数 `CHROME_PATH` で指定してください。
+
+### ディレクトリ構成
+
+```text
+.
+├── index.html          # ビルド済みの単一 HTML（そのまま配布・公開できる）
+├── src/
+│   ├── template.html   # HTML の骨格（style / script の差し込み口）
+│   ├── style.css       # スタイル（フォントはプレースホルダ）
+│   ├── core.js         # チェックエンジン・文字コード判定・JIS 判定
+│   ├── ui.js           # 画面の描画・イベント処理
+│   └── tables.json     # JIS X 0208 / CP932 判定表（Base64）
+├── fonts/              # 埋め込みフォント（woff2）とライセンス
+├── tools/
+│   └── build.py        # 単一 HTML へのビルドスクリプト
+└── tests/
+    ├── run_tests.py    # ヘッドレスブラウザでのテストランナー
+    └── tests.js        # テスト本体
+```
+
+### ビルドの仕組み
+
+`tools/build.py` は次の処理を行います。
+
+1. `style.css` のフォント用プレースホルダを `fonts/*.woff2` の Base64 データに置換
+2. `core.js` の判定表プレースホルダを `tables.json` のデータに置換
+3. `template.html` の `/*__STYLE__*/` と `/*__SCRIPT__*/` を置換して `index.html` を出力
+
+未置換のプレースホルダが残っていないこと、スクリプト内に `</script` が含まれないことを確認してから書き出します。
+
+## セキュリティ・プライバシー
+
+- `index.html` には次の Content Security Policy を設定しています。
+  `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'`
+- 外部への通信（`connect-src`）を禁止しており、入力内容がどこかへ送信されることはありません
+- 解析処理・フォント・判定表はすべて 1 ファイルに含まれています
+
+## ライセンス
+
+このリポジトリのコードは [MIT License](LICENSE) の下で公開されています。
+
+### フォント
+
+- **Inter** — Copyright 2020 The Inter Project Authors (<https://github.com/rsms/inter>) / SIL Open Font License 1.1
+- **IBM Plex Mono** — Copyright © 2017 IBM Corp. / SIL Open Font License 1.1
+
+ライセンス全文は `fonts/OFL-Inter.txt` と `fonts/OFL-IBMPlexMono.txt` を参照してください。

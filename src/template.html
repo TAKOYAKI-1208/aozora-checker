@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="青空文庫形式のテキストをブラウザ内だけでチェックするツール。ルビ・注記の対応、かなの混在、半角文字、JIS X 0208外の文字を検出します。入力内容は外部に送信されません。">
+<meta name="color-scheme" content="light dark">
+<title>Aozora Checker | TAKOYAKI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23171717'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23f5f3f0'%3EA%3C/text%3E%3C/svg%3E">
+<script>
+(function () {
+  try {
+    var t;
+    var saved = localStorage.getItem('darkModeEnabled');
+    if (saved !== null) {
+      t = saved === 'true' ? 'dark' : 'light';
+    } else {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+  } catch (e) {
+    document.documentElement.dataset.theme = 'light';
+  }
+})();
+</script>
+<style>
+/*__STYLE__*/
+</style>
+</head>
+<body>
+<div class="custom-cursor" aria-hidden="true">
+  <span class="cursor-mid-ring"></span>
+  <span class="cursor-arcs"><i></i><i></i></span>
+  <span class="cursor-dots"><i></i><i></i><i></i><i></i></span>
+  <span class="cursor-core"></span>
+</div>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="ダークモードに切り替える" aria-pressed="false">
+  <span class="toggle-track" aria-hidden="true">
+    <span class="track-sun"></span>
+    <span class="toggle-knob">
+      <span class="knob-moon"></span>
+    </span>
+  </span>
+</button>
+
+<div class="page">
+  <header class="hero">
+    <p class="hero-kicker">AOZORA BUNKO — TEXT CHECKER</p>
+    <h1>AOZORA</h1>
+    <p class="hero-sub">青空文庫テキストチェッカー</p>
+    <p class="hero-meta">
+      <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>LOCAL ONLY — 外部送信なし</span>
+      <span class="hero-meta-sep" aria-hidden="true">/</span>
+      <span class="meta-part">RUBY / NOTES / KANA / HALF-WIDTH / JIS X 0208</span>
+    </p>
+  </header>
+
+  <main class="app-main">
+    <section class="input-section" id="inputCard" aria-labelledby="inputTitle">
+      <div class="section-head">
+        <div class="section-title">
+          <p class="section-kicker">01 — INPUT</p>
+          <h2 id="inputTitle">テキストを読み込む</h2>
+        </div>
+        <div class="encoding-control">
+          <label for="encodingSelect"><span class="label-en">ENCODING</span>文字コード</label>
+          <div class="select-wrap">
+            <select id="encodingSelect" disabled title="ファイルを読み込むと選択できます">
+              <option value="auto">自動判別</option>
+              <option value="utf-8">UTF-8</option>
+              <option value="shift_jis">Shift_JIS</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <textarea id="inputText" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="青空文庫形式のテキストをここに貼り付けるか、.txt ファイルをドラッグ＆ドロップしてください。"></textarea>
+        <div class="drop-overlay" aria-hidden="true">
+          <div class="drop-overlay-card">
+            <span class="drop-kicker">DROP .TXT FILE</span>
+            <strong>ここにドロップして読み込む</strong>
+            <span>Shift_JIS / UTF-8 を自動判別します</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-meta">
+        <div class="file-info" id="fileInfo"></div>
+        <input type="file" id="fileInput" accept=".txt,text/plain" hidden>
+        <button type="button" class="text-btn" id="pickFileBtn">ファイルを選択</button>
+      </div>
+
+      <div class="input-actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" disabled>
+          <span>チェック実行</span>
+          <span class="kbd-hint" aria-hidden="true"><kbd>Ctrl</kbd><kbd>Enter</kbd></span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="clearBtn" disabled>クリア</button>
+        <span class="spacer"></span>
+        <span class="counts" id="counts" aria-live="polite">0 文字 · 0 行</span>
+      </div>
+
+      <div class="inline-message is-error" id="inputError" role="alert" hidden></div>
+      <div class="inline-message is-warning" id="fileNotice" role="status" hidden></div>
+    </section>
+
+    <section class="results" id="results" hidden aria-labelledby="resultsTitle">
+      <div class="section-head results-head">
+        <div class="section-title">
+          <p class="section-kicker">02 — RESULT</p>
+          <h2 id="resultsTitle">チェック結果</h2>
+        </div>
+        <div class="status-pill" id="resultStatus" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="stale-banner" id="staleBanner" hidden>
+        <span class="msg-kicker">STALE</span>
+        <span>入力が変更されました。最新の内容でもう一度チェックしてください。</span>
+      </div>
+
+      <div id="resultsBody">
+        <div class="stats" id="stats" role="group" aria-label="重要度で絞り込み">
+          <button type="button" class="stat stat-all is-active" data-sev="all" aria-pressed="true">
+            <span class="stat-label"><span class="stat-en">ALL</span><span class="stat-jp">検出件数</span></span>
+            <span class="stat-num" id="statAll">0</span>
+          </button>
+          <button type="button" class="stat stat-error" data-sev="error" aria-pressed="false">
+            <span class="stat-label"><span class="stat-en">ERROR</span><span class="stat-jp">エラー</span></span>
+            <span class="stat-num" id="statError">0</span>
+          </button>
+          <button type="button" class="stat stat-warning" data-sev="warning" aria-pressed="false">
+            <span class="stat-label"><span class="stat-en">WARN</span><span class="stat-jp">注意</span></span>
+            <span class="stat-num" id="statWarning">0</span>
+          </button>
+          <button type="button" class="stat stat-info" data-sev="info" aria-pressed="false">
+            <span class="stat-label"><span class="stat-en">INFO</span><span class="stat-jp">情報</span></span>
+            <span class="stat-num" id="statInfo">0</span>
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-note">重要度カードをクリックすると絞り込めます</span>
+          <div class="category-control">
+            <label for="categoryFilter"><span class="label-en">TYPE</span>種類</label>
+            <div class="select-wrap">
+              <select id="categoryFilter" disabled>
+                <option value="all">すべての種類</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <section class="pane highlight-pane" aria-labelledby="hlTitle">
+            <div class="pane-head">
+              <div class="pane-title">
+                <h3 id="hlTitle">本文ハイライト</h3>
+                <span class="pane-kicker">HIGHLIGHT</span>
+              </div>
+              <div class="pane-tools">
+                <span class="nav-pos" id="navPos" aria-live="polite">– / 0</span>
+                <button type="button" class="mini-btn" id="prevIssue" disabled aria-label="前の問題へ">前へ</button>
+                <button type="button" class="mini-btn" id="nextIssue" disabled aria-label="次の問題へ">次へ</button>
+              </div>
+            </div>
+            <div class="legend" aria-label="ハイライトの凡例">
+              <span class="legend-title">LEGEND</span>
+              <span class="legend-item"><span class="lg-sw m-ruby" aria-hidden="true"></span>ルビ・注記</span>
+              <span class="legend-item"><span class="lg-kana kana-h" aria-hidden="true">へ</span>ひらがな</span>
+              <span class="legend-item"><span class="lg-kana kana-k" aria-hidden="true">ヘ</span>カタカナ</span>
+              <span class="legend-item"><span class="lg-sw m-kana" aria-hidden="true"></span>かな混在</span>
+              <span class="legend-item"><span class="lg-sw m-half" aria-hidden="true"></span>半角文字</span>
+              <span class="legend-item"><span class="lg-sw m-jis" aria-hidden="true"></span>JIS X 0208外</span>
+              <span class="legend-item"><span class="lg-sw m-info" aria-hidden="true"></span>情報</span>
+            </div>
+            <div class="code-view" id="highlightView" tabindex="0" aria-label="ハイライト表示された本文"></div>
+          </section>
+
+          <section class="pane issues-pane" aria-labelledby="issuesTitle">
+            <div class="pane-head">
+              <div class="pane-title">
+                <h3 id="issuesTitle">問題一覧</h3>
+                <span class="muted-count" id="issuesShown"></span>
+              </div>
+              <span class="pane-kicker">ISSUES</span>
+            </div>
+            <div class="issues-list" id="issuesList"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-en">LOCAL PROCESSING ONLY — NOTHING LEAVES THIS BROWSER</span>
+    <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。JIS X 0208 判定表とフォントを内蔵しています。</span>
+    <a class="back-link" href="tools.html">← TOOLS に戻る</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>
