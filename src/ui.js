@@ -40,7 +40,6 @@
     statError: $('statError'),
     statWarning: $('statWarning'),
     statInfo: $('statInfo'),
-    categoryFilter: $('categoryFilter'),
     highlightView: $('highlightView'),
     issuesList: $('issuesList'),
     issuesShown: $('issuesShown'),
@@ -69,9 +68,6 @@
     lineStarts: [],
     checkedText: '',
     checkedExcludeBoilerplate: true,
-    checkedDetectionKey: '',
-    filterSev: 'all',
-    filterCat: 'all',
     selectedId: null,
     stale: false
   };
@@ -217,8 +213,6 @@
     state.lineStarts = [];
     state.checkedText = '';
     state.selectedId = null;
-    state.filterSev = 'all';
-    state.filterCat = 'all';
     state.stale = false;
 
     els.results.hidden = true;
@@ -244,10 +238,7 @@
 
   function getFilteredIssues() {
     return state.issues.filter(function (it) {
-      return (
-        (state.filterSev === 'all' || it.severity === state.filterSev) &&
-        (state.filterCat === 'all' || it.category === state.filterCat)
-      );
+      return state.categories[it.category] !== false && state.severities[it.severity] !== false;
     });
   }
 
@@ -418,11 +409,22 @@
     );
   }
 
+  function severitySelectionState() {
+    const enabled = [];
+    if (state.severities.error) enabled.push('error');
+    if (state.severities.warning) enabled.push('warning');
+    if (state.severities.info) enabled.push('info');
+    if (enabled.length === 3) return 'all';
+    if (enabled.length === 1) return enabled[0];
+    return 'custom';
+  }
+
   function updateFilterButtons() {
+    const current = severitySelectionState();
     const buttons = els.stats.querySelectorAll('.stat');
     for (let i = 0; i < buttons.length; i++) {
       const btn = buttons[i];
-      const active = btn.dataset.sev === state.filterSev;
+      const active = btn.dataset.sev === current;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
@@ -470,7 +472,7 @@
         '<div class="empty-state">' +
         '<p class="empty-kicker">NO MATCH</p>' +
         '<h4>条件に合う問題はありません</h4>' +
-        '<p class="empty-desc">上のカードや「種類」を変更して、絞り込みを解除してください。</p>' +
+        '<p class="empty-desc">上のカードや「問題の種類」「警告レベル」のチップを変更して、絞り込みを解除してください。</p>' +
         '</div>';
     } else {
       const html = [];
@@ -506,30 +508,21 @@
     els.resultStatus.innerHTML = '<span class="status-dot" aria-hidden="true"></span><span>' + escapeHtml(text) + '</span>';
   }
 
-  function populateCategoryFilter() {
-    const present = CATEGORY_ORDER.filter(function (cat) {
-      return state.issues.some(function (it) {
-        return it.category === cat;
-      });
-    });
+  function filteredKanaMarks() {
+    return state.categories.kana === false ? [] : state.kanaMarks;
+  }
 
-    let html = '<option value="all">すべての種類</option>';
-    for (let i = 0; i < present.length; i++) {
-      const cat = present[i];
-      const count = state.issues.filter(function (it) {
-        return it.category === cat;
-      }).length;
-      html += '<option value="' + cat + '">' + CATEGORY_LABEL[cat] + '（' + formatNumber(count) + '）</option>';
-    }
-    els.categoryFilter.innerHTML = html;
-    els.categoryFilter.value = 'all';
-    els.categoryFilter.disabled = present.length === 0;
+  function renderFilteredHighlight(preserveScroll) {
+    const prevScroll = preserveScroll ? els.highlightView.scrollTop : 0;
+    renderHighlight(state.checkedText, getFilteredIssues(), filteredKanaMarks(), state.lineStarts);
+    if (preserveScroll) els.highlightView.scrollTop = prevScroll;
   }
 
   function applyFilterChange() {
     if (state.stale) return;
     const filtered = getFilteredIssues();
     state.selectedId = filtered.length ? filtered[0].id : null;
+    renderFilteredHighlight(true);
     renderIssues();
   }
 
@@ -607,29 +600,20 @@
     }
     clearInputError();
 
-    const result = analyzeText(text, {
-      excludeBoilerplate: state.excludeBoilerplate,
-      categories: state.categories,
-      severities: state.severities
-    });
+    const result = analyzeText(text, { excludeBoilerplate: state.excludeBoilerplate });
     state.issues = result.issues;
     state.kanaMarks = result.kanaMarks;
     state.lineStarts = result.lineStarts;
     state.checkedText = text;
     state.checkedExcludeBoilerplate = state.excludeBoilerplate;
-    state.checkedDetectionKey = detectionKey(state.categories, state.severities);
-    state.filterSev = 'all';
-    state.filterCat = 'all';
     state.selectedId = null;
 
-    renderHighlight(text, state.issues, state.kanaMarks, state.lineStarts);
-    populateCategoryFilter();
     els.results.hidden = false;
     setStale(false);
     updateSummary();
-
     const filtered = getFilteredIssues();
     if (filtered.length) state.selectedId = filtered[0].id;
+    renderFilteredHighlight(false);
     renderIssues();
 
     els.results.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
@@ -737,31 +721,28 @@
     return { categories: categories, severities: severities };
   }
 
-  function detectionKey(categories, severities) {
-    let key = '';
-    for (let i = 0; i < CATEGORY_ORDER.length; i++) key += categories[CATEGORY_ORDER[i]] ? '1' : '0';
-    key += '|';
-    key += severities.error ? '1' : '0';
-    key += severities.warning ? '1' : '0';
-    key += severities.info ? '1' : '0';
-    return key;
-  }
-
   function isInputStale() {
     return (
       els.inputText.value !== state.checkedText ||
-      state.excludeBoilerplate !== state.checkedExcludeBoilerplate ||
-      detectionKey(state.categories, state.severities) !== state.checkedDetectionKey
+      state.excludeBoilerplate !== state.checkedExcludeBoilerplate
     );
+  }
+
+  function syncSeverityChips() {
+    const sevInputs = els.detectSeverities.querySelectorAll('input[type="checkbox"]');
+    for (let i = 0; i < sevInputs.length; i++) {
+      sevInputs[i].checked = state.severities[sevInputs[i].value] !== false;
+    }
   }
 
   function syncDetectionFilters() {
     const next = readDetectionFilters();
     state.categories = next.categories;
     state.severities = next.severities;
-    if (!els.results.hidden) {
-      setStale(isInputStale());
-      updateNav();
+    if (!els.results.hidden && !state.stale) {
+      applyFilterChange();
+    } else {
+      updateFilterButtons();
     }
   }
 
@@ -985,19 +966,19 @@
     });
     window.addEventListener('blur', endDrag);
 
-    // Severity filter cards
+    // Severity summary cards act as quick presets for the LEVEL chips.
     els.stats.addEventListener('click', function (event) {
       const btn = event.target.closest ? event.target.closest('.stat') : null;
       if (!btn || state.stale) return;
       const sev = btn.dataset.sev;
-      if (state.filterSev === sev) return;
-      state.filterSev = sev;
-      applyFilterChange();
-    });
-
-    els.categoryFilter.addEventListener('change', function () {
-      if (state.stale) return;
-      state.filterCat = els.categoryFilter.value;
+      const current = severitySelectionState();
+      if ((sev === 'all' && current === 'all') || (sev !== 'all' && current === sev)) return;
+      if (sev === 'all') {
+        state.severities = { error: true, warning: true, info: true };
+      } else {
+        state.severities = { error: sev === 'error', warning: sev === 'warning', info: sev === 'info' };
+      }
+      syncSeverityChips();
       applyFilterChange();
     });
 
@@ -1022,7 +1003,7 @@
     const initialFilters = readDetectionFilters();
     state.categories = initialFilters.categories;
     state.severities = initialFilters.severities;
-    state.checkedDetectionKey = detectionKey(state.categories, state.severities);
+    updateFilterButtons();
     updateThemeButton();
     updateFileInfo();
     updateCounts();

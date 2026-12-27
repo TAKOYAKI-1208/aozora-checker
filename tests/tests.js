@@ -540,7 +540,7 @@
     if (highlight.querySelectorAll('.hl-seg.m-jis').length === 0) return 'no JIS highlight segments';
     if (highlight.querySelectorAll('.hl-seg.kana-h').length === 0) return 'no hiragana identification spans';
     if (highlight.querySelectorAll('.hl-seg.kana-k').length === 0) return 'no katakana identification spans';
-    if (document.getElementById('categoryFilter').options.length < 2) return 'category filter not populated';
+    if (document.querySelectorAll('.detect-filters .filter-chip').length !== 8) return 'filter chips missing';
     if (document.getElementById('navPos').textContent.indexOf('/') === -1) return 'navPos not set';
     return true;
   });
@@ -569,17 +569,20 @@
     return issueList.querySelectorAll('.issue').length === st.issues.length ? true : 'all filter did not restore';
   });
 
-  test('category filter filters issue list', function () {
-    const sel = document.getElementById('categoryFilter');
-    sel.value = 'half';
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  test('type filter chips filter issue list and highlight after output', function () {
+    const half = document.querySelector('#detectCategories input[value="half"]');
+    half.checked = false;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
     const st = app.getState();
     const count = issueList.querySelectorAll('.issue').length;
-    const expected = st.issues.filter(function (i) { return i.category === 'half'; }).length;
-    if (count !== expected) return 'category count ' + count + ' vs ' + expected;
-    sel.value = 'all';
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-    return true;
+    const expected = st.issues.filter(function (i) { return i.category !== 'half'; }).length;
+    if (count !== expected) return 'filtered count ' + count + ' vs ' + expected;
+    if (highlight.querySelectorAll('.hl-seg.m-half').length !== 0) return 'half highlight remains after filtering';
+    if (document.getElementById('statAll').textContent !== String(st.issues.length)) return 'global total changed by filter';
+    if (resultsEl.classList.contains('is-stale')) return 'filter toggle should not mark results stale';
+    half.checked = true;
+    half.dispatchEvent(new Event('change', { bubbles: true }));
+    return issueList.querySelectorAll('.issue').length === st.issues.length ? true : 'restore failed';
   });
 
   test('editing marks results stale and recheck refreshes', function () {
@@ -792,7 +795,7 @@
     return true;
   });
 
-  test('toggling detection filters marks stale and recheck reflects selection', function () {
+  test('post-output chip filters narrow results immediately without re-detection', function () {
     app.clearAll();
     const allInputs = document.querySelectorAll('.detect-filters input[type="checkbox"]');
     for (let i = 0; i < allInputs.length; i++) allInputs[i].checked = true;
@@ -801,53 +804,60 @@
 
     setInput(FILTER_SAMPLE);
     checkBtn.click();
-    const baseline = app.getState().issues.length;
+    const st = app.getState();
+    const baseline = st.issues.length;
+    if (baseline < 5) return 'expected all issues detected: ' + baseline;
+    const statAllBefore = document.getElementById('statAll').textContent;
+    const allKana = st.kanaMarks.length;
+    if (allKana === 0) return 'expected kana marks';
 
     const half = document.querySelector('#detectCategories input[value="half"]');
     half.checked = false;
     half.dispatchEvent(new Event('change', { bubbles: true }));
-    if (!resultsEl.classList.contains('is-stale')) return 'not marked stale after category toggle';
+    if (resultsEl.classList.contains('is-stale')) return 'filter toggle marked results stale';
+    if (st.issues.length !== baseline) return 'detected issues changed by filter: ' + st.issues.length + ' vs ' + baseline;
+    if (document.getElementById('statAll').textContent !== statAllBefore) return 'total summary changed';
+    if (!st.issues.some(function (it) { return it.category === 'half'; })) return 'full detection result lost half issues';
+    if (app.getFilteredIssues().some(function (it) { return it.category === 'half'; })) return 'filtered issues still include half';
+    const expectedHalfOff = baseline - st.issues.filter(function (it) { return it.category === 'half'; }).length;
+    if (issueList.querySelectorAll('.issue').length !== expectedHalfOff) return 'displayed count mismatch';
+    if (highlight.querySelector('.hl-seg.m-half')) return 'half highlight still displayed';
+    if (document.getElementById('issuesShown').textContent.indexOf('/') === -1) return 'issuesShown not filtered/total: ' + document.getElementById('issuesShown').textContent;
     half.checked = true;
     half.dispatchEvent(new Event('change', { bubbles: true }));
-    if (resultsEl.classList.contains('is-stale')) return 'stale not cleared when restored';
-    half.checked = false;
-    half.dispatchEvent(new Event('change', { bubbles: true }));
-    checkBtn.click();
-    let st = app.getState();
-    if (st.issues.some(function (it) { return it.category === 'half'; })) return 'half issues remain';
-    if (st.issues.length !== core.analyzeText(FILTER_SAMPLE, { categories: { half: false } }).issues.length) return 'category filter count mismatch';
-    if (st.issues.length === baseline) return 'half filter did not change count';
-    // Restore half and disable warning level instead.
-    half.checked = true;
-    half.dispatchEvent(new Event('change', { bubbles: true }));
+    if (issueList.querySelectorAll('.issue').length !== baseline) return 'restore half failed';
+
     const warn = document.querySelector('#detectSeverities input[value="warning"]');
     warn.checked = false;
     warn.dispatchEvent(new Event('change', { bubbles: true }));
-    if (!resultsEl.classList.contains('is-stale')) return 'not marked stale after severity toggle';
-    checkBtn.click();
-    st = app.getState();
-    if (st.issues.some(function (it) { return it.severity === 'warning'; })) return 'warning issue remains';
-    if (st.issues.length !== core.analyzeText(FILTER_SAMPLE, { severities: { warning: false } }).issues.length) return 'severity filter count mismatch';
+    if (resultsEl.classList.contains('is-stale')) return 'severity toggle marked results stale';
+    const filteredWarn = app.getFilteredIssues();
+    if (filteredWarn.some(function (it) { return it.severity === 'warning'; })) return 'warning issues still displayed';
+    if (issueList.querySelectorAll('.issue').length !== filteredWarn.length) return 'warning filter count mismatch';
+    if (!highlight.querySelector('.hl-seg.m-ruby')) return 'error highlight should remain';
+    if (highlight.querySelector('.hl-seg.m-half')) return 'warning highlight should be filtered out';
 
     const kana = document.querySelector('#detectCategories input[value="kana"]');
     kana.checked = false;
     kana.dispatchEvent(new Event('change', { bubbles: true }));
-    checkBtn.click();
-    st = app.getState();
-    if (st.kanaMarks.length !== 0) return 'kana marks remain when kana category disabled';
-    if (highlight.querySelector('.hl-seg.kana-k, .hl-seg.kana-h')) return 'kana highlight remains when kana category disabled';
+    if (st.kanaMarks.length !== allKana) return 'raw kana marks should remain stored';
+    if (app.getFilteredIssues().some(function (it) { return it.category === 'kana'; })) return 'kana issues still displayed';
+    if (highlight.querySelector('.hl-seg.kana-k, .hl-seg.kana-h')) return 'kana highlight remains when kana chip off';
 
-    // Disable remaining types/levels: zero issues rendered.
-    const remain = document.querySelectorAll('.detect-filters input[type="checkbox"]');
-    for (let i = 0; i < remain.length; i++) remain[i].checked = false;
+    // All off: full detection is kept, displayed result is empty (NO MATCH).
+    const all = document.querySelectorAll('.detect-filters input[type="checkbox"]');
+    for (let i = 0; i < all.length; i++) all[i].checked = false;
     document.getElementById('detectCategories').dispatchEvent(new Event('change', { bubbles: true }));
-    checkBtn.click();
-    if (app.getState().issues.length !== 0) return 'issues remain with all filters off';
-    if (document.getElementById('statAll').textContent !== '0') return 'statAll not zero with all filters off';
+    if (st.issues.length !== baseline) return 'detection result lost when all filters off';
+    if (issueList.querySelectorAll('.issue').length !== 0) return 'issues displayed with all filters off';
+    if (issueList.textContent.indexOf('NO MATCH') === -1) return 'NO MATCH state missing';
+    if (document.getElementById('statAll').textContent !== statAllBefore) return 'statAll changed with all filters off';
+    if (highlight.querySelectorAll('.hl-seg').length !== 0) return 'highlights remain with all filters off';
 
-    for (let i = 0; i < remain.length; i++) remain[i].checked = true;
+    for (let i = 0; i < all.length; i++) all[i].checked = true;
     document.getElementById('detectCategories').dispatchEvent(new Event('change', { bubbles: true }));
     document.getElementById('detectSeverities').dispatchEvent(new Event('change', { bubbles: true }));
+    if (app.getFilteredIssues().length !== baseline) return 'restore all filters failed';
     app.clearAll();
     return true;
   });

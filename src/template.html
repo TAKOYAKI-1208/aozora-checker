@@ -100,27 +100,6 @@
         <button type="button" class="text-btn" id="pickFileBtn">ファイルを選択</button>
       </div>
 
-      <div class="detect-filters">
-        <div class="filter-group" role="group" aria-labelledby="detectCatLabel">
-          <span class="filter-label" id="detectCatLabel"><span class="label-en">TYPE</span>検出する種類</span>
-          <div class="chip-row" id="detectCategories">
-            <label class="filter-chip"><input type="checkbox" value="ruby" checked><span>ルビ</span></label>
-            <label class="filter-chip"><input type="checkbox" value="note" checked><span>注記</span></label>
-            <label class="filter-chip"><input type="checkbox" value="kana" checked><span>かな混在</span></label>
-            <label class="filter-chip"><input type="checkbox" value="half" checked><span>半角文字</span></label>
-            <label class="filter-chip"><input type="checkbox" value="jis" checked><span>JIS X 0208外</span></label>
-          </div>
-        </div>
-        <div class="filter-group" role="group" aria-labelledby="detectSevLabel">
-          <span class="filter-label" id="detectSevLabel"><span class="label-en">LEVEL</span>警告レベル</span>
-          <div class="chip-row" id="detectSeverities">
-            <label class="filter-chip"><input type="checkbox" value="error" checked><span>エラー</span></label>
-            <label class="filter-chip"><input type="checkbox" value="warning" checked><span>注意</span></label>
-            <label class="filter-chip"><input type="checkbox" value="info" checked><span>情報</span></label>
-          </div>
-        </div>
-      </div>
-
       <div class="input-actions">
         <button type="button" class="btn btn-primary" id="checkBtn" disabled>
           <span>チェック実行</span>
@@ -150,7 +129,7 @@
       </div>
 
       <div id="resultsBody">
-        <div class="stats" id="stats" role="group" aria-label="重要度で絞り込み">
+        <div class="stats" id="stats" role="group" aria-label="重要度で絞り込み（クリックで警告レベルを切り替え）">
           <button type="button" class="stat stat-all is-active" data-sev="all" aria-pressed="true">
             <span class="stat-label"><span class="stat-en">ALL</span><span class="stat-jp">検出件数</span></span>
             <span class="stat-num" id="statAll">0</span>
@@ -169,14 +148,24 @@
           </button>
         </div>
 
-        <div class="filter-row">
-          <span class="filter-note">重要度カードをクリックすると絞り込めます</span>
-          <div class="category-control">
-            <label for="categoryFilter"><span class="label-en">TYPE</span>種類</label>
-            <div class="select-wrap">
-              <select id="categoryFilter" disabled>
-                <option value="all">すべての種類</option>
-              </select>
+        <div class="detect-filters result-filters" aria-label="検出結果の絞り込み">
+          <span class="filter-note">重要度カードをクリックするか、下のチップで結果を絞り込めます</span>
+          <div class="filter-group" role="group" aria-labelledby="detectCatLabel">
+            <span class="filter-label" id="detectCatLabel"><span class="label-en">TYPE</span>問題の種類</span>
+            <div class="chip-row" id="detectCategories">
+              <label class="filter-chip"><input type="checkbox" value="ruby" checked><span>ルビ</span></label>
+              <label class="filter-chip"><input type="checkbox" value="note" checked><span>注記</span></label>
+              <label class="filter-chip"><input type="checkbox" value="kana" checked><span>かな混在</span></label>
+              <label class="filter-chip"><input type="checkbox" value="half" checked><span>半角文字</span></label>
+              <label class="filter-chip"><input type="checkbox" value="jis" checked><span>JIS X 0208外</span></label>
+            </div>
+          </div>
+          <div class="filter-group" role="group" aria-labelledby="detectSevLabel">
+            <span class="filter-label" id="detectSevLabel"><span class="label-en">LEVEL</span>警告レベル</span>
+            <div class="chip-row" id="detectSeverities">
+              <label class="filter-chip"><input type="checkbox" value="error" checked><span>エラー</span></label>
+              <label class="filter-chip"><input type="checkbox" value="warning" checked><span>注意</span></label>
+              <label class="filter-chip"><input type="checkbox" value="info" checked><span>情報</span></label>
             </div>
           </div>
         </div>
