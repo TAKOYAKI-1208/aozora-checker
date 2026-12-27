@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="青空文庫テキストチェッカーの画面の見方と使い方を、入力・結果・チェック項目のカテゴリ別に解説します。ツールは別タブで開いたまま確認できます。">
+<meta name="color-scheme" content="light dark">
+<title>使い方ガイド | Aozora Checker | TAKOYAKI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23171717'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%23f5f3f0'%3EA%3C/text%3E%3C/svg%3E">
+<script>
+(function () {
+  try {
+    var t;
+    var saved = localStorage.getItem('darkModeEnabled');
+    if (saved !== null) {
+      t = saved === 'true' ? 'dark' : 'light';
+    } else {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+  } catch (e) {
+    document.documentElement.dataset.theme = 'light';
+  }
+})();
+</script>
+<style>
+/*__STYLE__*/
+</style>
+</head>
+<body class="guide-page">
+<div class="custom-cursor" aria-hidden="true">
+  <span class="cursor-mid-ring"></span>
+  <span class="cursor-arcs"><i></i><i></i></span>
+  <span class="cursor-dots"><i></i><i></i><i></i><i></i></span>
+  <span class="cursor-core"></span>
+</div>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="ダークモードに切り替える" aria-pressed="false">
+  <span class="toggle-track" aria-hidden="true">
+    <span class="track-sun"></span>
+    <span class="toggle-knob">
+      <span class="knob-moon"></span>
+    </span>
+  </span>
+</button>
+
+<header class="guide-bar">
+  <div class="guide-bar-inner">
+    <a class="guide-brand" href="#top" aria-label="ページの先頭へ">
+      <span class="guide-brand-mark" aria-hidden="true">A</span>
+      <span class="guide-brand-text">AOZORA <em>/ GUIDE</em></span>
+    </a>
+    <nav class="guide-bar-actions" aria-label="ツールへの移動">
+      <a class="guide-action is-primary" href="__TOOL_HREF__" target="_blank" rel="noopener" title="青空文庫テキストチェッカーを新しいタブで開く">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="guide-action" href="tools.html">ツール一覧へ戻る</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="guide-hero" aria-labelledby="guideTitle">
+    <p class="hero-kicker">AOZORA BUNKO — TEXT CHECKER / USER GUIDE</p>
+    <h1 id="guideTitle">GUIDE</h1>
+    <p class="hero-sub">青空文庫テキストチェッカーの使い方</p>
+    <p class="hero-lead">画面のどこに何があるか、何をチェックしてくれるのか、結果をどう読めばいいのか。項目とカテゴリに沿ってまとめました。このページは別タブで開いたまま、ツールと行き来できます。</p>
+    <div class="hero-actions">
+      <a class="hero-btn is-primary" href="__TOOL_HREF__" target="_blank" rel="noopener">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="hero-btn" href="#screen">画面の見方から読む</a>
+    </div>
+    <p class="hero-meta">
+      <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>LOCAL ONLY — 入力内容は外部に送信されません</span>
+      <span class="meta-sep" aria-hidden="true">/</span>
+      <span class="meta-part">NEW TAB — ガイドは別タブで開けます</span>
+    </p>
+  </section>
+
+  <div class="guide-shell">
+    <aside class="guide-toc" aria-label="目次">
+      <div class="toc-inner">
+        <p class="toc-kicker">CONTENTS</p>
+        <nav class="toc-list" aria-label="セクション">
+          <a class="toc-link" href="#start"><span>01</span>はじめに</a>
+          <a class="toc-link" href="#screen"><span>02</span>画面の見方</a>
+          <a class="toc-link" href="#input"><span>03</span>入力エリア</a>
+          <a class="toc-link" href="#result"><span>04</span>結果エリア</a>
+          <a class="toc-link" href="#categories"><span>05</span>チェック項目</a>
+          <a class="toc-link" href="#workflow"><span>06</span>使い方の流れ</a>
+          <a class="toc-link" href="#faq"><span>07</span>困ったとき</a>
+          <a class="toc-link" href="#privacy"><span>08</span>データとテーマ</a>
+        </nav>
+        <div class="toc-note">
+          <p class="toc-note-kicker">TIP</p>
+          <p>ツールとこのガイドは別々のタブで開けます。行き来しながら確認できます。</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="guide-main">
+
+      <!-- ============================================================
+           01 START
+           ============================================================ -->
+      <section class="g-section" id="start">
+        <div class="g-head">
+          <p class="g-kicker">01 — START</p>
+          <h2>はじめに：3ステップで使う</h2>
+          <p class="g-lead">テキストを貼り付けるか <code>.txt</code> ファイルを読み込んで、「チェック実行」を押すだけ。検査はすべてブラウザの中で行われます。</p>
+        </div>
+
+        <div class="steps">
+          <article class="step-card">
+            <div class="step-top"><span class="step-no">STEP 01</span><span class="step-tag">LOAD</span></div>
+            <h3>読み込む</h3>
+            <p>テキストを貼り付けるか、<code>.txt</code> ファイルをドラッグ＆ドロップ／<span class="ui">ファイルを選択</span>から選びます。文字コードは自動で判別されます。</p>
+          </article>
+          <article class="step-card">
+            <div class="step-top"><span class="step-no">STEP 02</span><span class="step-tag">CHECK</span></div>
+            <h3>チェックする</h3>
+            <p><span class="ui">チェック実行</span>を押します（テキスト欄では <kbd>Ctrl</kbd> + <kbd>Enter</kbd>）。ルビ・注記・かな混在・半角文字・JIS X 0208外の5カテゴリを一括で調べます。</p>
+          </article>
+          <article class="step-card">
+            <div class="step-top"><span class="step-no">STEP 03</span><span class="step-tag">REVIEW</span></div>
+            <h3>確認する</h3>
+            <p>チップで絞り込み、問題一覧をクリックすると本文の該当箇所へジャンプ。<span class="ui">前へ</span>／<span class="ui">次へ</span>で順番に確認できます。</p>
+          </article>
+        </div>
+
+        <div class="note">
+          <span class="note-kicker">POINT</span>
+          <p><strong>入力内容は外部に送信されません。</strong>通信を行わない設定（CSP の <code>connect-src 'none'</code>）で動いており、オフラインでも使えます。くわしくは <a href="#privacy">08 データとテーマ</a> を参照してください。</p>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           02 SCREEN
+           ============================================================ -->
+      <section class="g-section" id="screen">
+        <div class="g-head">
+          <p class="g-kicker">02 — SCREEN</p>
+          <h2>画面の見方</h2>
+          <p class="g-lead">上から「入力（01 — INPUT）」「結果（02 — RESULT）」の順に並んでいます。結果エリアはチェックを実行するまで表示されません。</p>
+        </div>
+
+        <figure class="ui-map" aria-hidden="true">
+          <div class="um-top">
+            <span class="um-pill">使い方 ↗</span>
+            <span class="um-pill">ツール一覧へ戻る</span>
+          </div>
+          <div class="um-hero">
+            <span class="um-hero-kicker">AOZORA BUNKO — TEXT CHECKER</span>
+            <b>AOZORA</b>
+            <i>青空文庫テキストチェッカー</i>
+          </div>
+          <div class="um-card">
+            <div class="um-card-head">
+              <span class="um-idx">01 — INPUT</span>
+              <b>テキストを読み込む</b>
+              <span class="um-opt">☑ 凡例・奥付を除外する</span>
+              <span class="um-opt">文字コード ▾</span>
+            </div>
+            <div class="um-textarea">青空文庫形式のテキストをここに貼り付けるか、.txt ファイルをドラッグ＆ドロップ</div>
+            <div class="um-row">
+              <span class="um-file">ファイル未選択 — 貼り付けのみでもチェックできます</span>
+              <span class="um-btn">ファイルを選択</span>
+            </div>
+            <div class="um-row">
+              <span class="um-btn is-solid">チェック実行 <kbd>Ctrl</kbd><kbd>Enter</kbd></span>
+              <span class="um-btn">クリア</span>
+              <span class="um-count">0 文字 · 0 行</span>
+            </div>
+          </div>
+          <div class="um-card">
+            <div class="um-card-head">
+              <span class="um-idx">02 — RESULT</span>
+              <b>チェック結果</b>
+              <span class="um-spacer"></span>
+              <span class="um-status"><i></i>3件を検出しました</span>
+            </div>
+            <div class="um-filters">
+              <div class="um-filter">
+                <span class="um-flabel">TYPE 問題の種類</span>
+                <span class="um-chip">ルビ <em>1</em></span>
+                <span class="um-chip">注記 <em>0</em></span>
+                <span class="um-chip">かな混在 <em>1</em></span>
+                <span class="um-chip">半角文字 <em>1</em></span>
+                <span class="um-chip">JIS X 0208外 <em>0</em></span>
+              </div>
+              <div class="um-filter">
+                <span class="um-flabel">LEVEL 警告レベル</span>
+                <span class="um-chip">エラー <em>1</em></span>
+                <span class="um-chip">注意 <em>2</em></span>
+                <span class="um-chip">情報 <em>0</em></span>
+              </div>
+            </div>
+            <div class="um-panes">
+              <div class="um-pane">
+                <div class="um-pane-head"><b>本文ハイライト</b><span>– / 3</span><span class="um-mini">前へ</span><span class="um-mini">次へ</span></div>
+                <div class="um-legend">LEGEND 色見本・見分け下線</div>
+                <div class="um-code">
+                  <span class="um-ln">1</span><span>吾輩は猫である<span class="um-mark">《ねこ</span></span>
+                  <span class="um-ln">2</span><span>名前はまだ無い。</span>
+                </div>
+              </div>
+              <div class="um-pane">
+                <div class="um-pane-head"><b>問題一覧</b><span>3件</span></div>
+                <div class="um-issue"><i></i>エラー · ルビ<span>L1:8</span></div>
+                <div class="um-issue"><i class="w"></i>注意 · 半角文字<span>L2:2</span></div>
+                <div class="um-issue"><i class="n"></i>情報 · 注記<span>L2:5</span></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+
+        <ul class="map-list">
+          <li><span class="map-no">01</span><div><strong>右上の操作</strong><p><span class="ui">使い方</span>はこのページを別タブで開くボタン。<span class="ui">ツール一覧へ戻る</span>でツール一覧ページへ移動します。</p></div></li>
+          <li><span class="map-no">02</span><div><strong>入力エリア（01 — INPUT）</strong><p>テキスト、凡例・奥付の除外、文字コード、ファイル読み込み、実行ボタン。<a href="#input">03 入力エリア</a>で詳しく説明します。</p></div></li>
+          <li><span class="map-no">03</span><div><strong>結果ヘッダー</strong><p>検出件数とステータス（緑／黄／赤のドット）。<a href="#status">04 結果エリア</a>で説明します。</p></div></li>
+          <li><span class="map-no">04</span><div><strong>絞り込みチップ</strong><p>「問題の種類」5つと「警告レベル」3つ。チップの中の数字は全件チェック時の合計です。<a href="#filters">絞り込みチップ</a>へ。</p></div></li>
+          <li><span class="map-no">05</span><div><strong>本文ハイライト</strong><p>行番号付きの本文。問題箇所が色で塗られ、「へ・べ・ぺ／ヘ・ベ・ペ」に見分けの下線が付きます。<a href="#highlight">本文ハイライト</a>へ。</p></div></li>
+          <li><span class="map-no">06</span><div><strong>問題一覧</strong><p>重大度・カテゴリ・位置（L行:列）・抜粋・理由。クリックすると本文の該当箇所へ移動します。<a href="#issues">問題一覧</a>へ。</p></div></li>
+          <li><span class="map-no">07</span><div><strong>左下のテーマ切替</strong><p>ライト／ダークを切り替えるトグル。設定はツールと共通です。<a href="#theme">データとテーマ</a>へ。</p></div></li>
+          <li><span class="map-no">08</span><div><strong>トーストとフッター</strong><p>ファイル読み込みや文字コード切替の通知は下部中央に少しの間だけ表示。フッターは処理がローカルで完結することを示します。</p></div></li>
+        </ul>
+      </section>
+
+      <!-- ============================================================
+           03 INPUT
+           ============================================================ -->
+      <section class="g-section" id="input">
+        <div class="g-head">
+          <p class="g-kicker">03 — INPUT</p>
+          <h2>入力エリアの見方（01 — INPUT）</h2>
+          <p class="g-lead">テキストを用意してからチェックを実行するまでの、各項目の役割をまとめています。</p>
+        </div>
+
+        <dl class="def-list">
+          <div class="def-row">
+            <dt>テキスト入力欄</dt>
+            <dd>
+              <p>青空文庫形式のテキストを貼り付けるか、<code>.txt</code> ファイルをドラッグ＆ドロップします。右下をドラッグすると高さを変えられます。</p>
+              <p>入力に合わせて、文字数・行数とボタンの有効／無効がすぐに切り替わります。</p>
+            </dd>
+          </div>
+          <div class="def-row">
+            <dt>凡例・奥付を除外する<span class="cat-chipname">（初期値 ON）</span></dt>
+            <dd>
+              <p>青空文庫のファイル先頭にある<strong>凡例ブロック</strong>と、末尾にある<strong>底本・奥付ブロック</strong>をチェック対象から外します。凡例や奥付に含まれる記号を誤って指摘しないためのオプションです。</p>
+              <ul>
+                <li><strong>凡例</strong>：<code>-</code> だけの行が2本あり、その間に「テキスト中に現れる記号について」という見出しがあるブロック。</li>
+                <li><strong>奥付</strong>：ファイルの後半にある「底本：」で始まる行から最後まで。</li>
+                <li>除外しても<strong>行番号はファイル全体のまま</strong>なので、結果の「L12」は元のファイルの12行目を指します。</li>
+              </ul>
+              <p>チェック済みのときに切り替えると、結果は <strong>STALE（要再チェック）</strong> になります。</p>
+            </dd>
+          </div>
+          <div class="def-row">
+            <dt>文字コード<span class="cat-chipname">（ENCODING）</span></dt>
+            <dd>
+              <p><span class="ui">自動判別</span>／<span class="ui">UTF-8</span>／<span class="ui">Shift_JIS</span> から選びます。切り替えられるのは<strong>ファイルを読み込んだ直後だけ</strong>です。テキストを編集すると「編集済み」になり、切り替えられなくなります。</p>
+              <p>切り替えるとファイルをその文字コードで読み込み直し、チェック結果は非表示になります。</p>
+              <p><strong>自動判別の順番：</strong>UTF-8 の BOM を確認 → 厳密な UTF-8 → 厳密な Shift_JIS → どちらも失敗したら置換文字の少ないほう。正しく解釈できないバイトがあったときは <code>NOTICE</code> で知らせます。</p>
+            </dd>
+          </div>
+          <div class="def-row">
+            <dt>ファイル選択<br>ドラッグ＆ドロップ</dt>
+            <dd>
+              <p>対応するのは拡張子が <code>.txt</code> のファイルだけです。それ以外はエラーになり、<code>.txt</code> ファイルを選ぶよう案内が出ます。</p>
+              <p>読み込むと、ファイル名・サイズ・文字コードの判定結果（<code>UTF-8（自動判別）</code> など）が表示されます。読み込んだ内容からテキストを書き換えると <span class="ui">編集済み</span> の印が付きます。</p>
+            </dd>
+          </div>
+          <div class="def-row">
+            <dt>チェック実行</dt>
+            <dd>
+              <p>押すと検査が走り、結果エリアが表示されて自動でスクロールします。入力が空のときは押せません。</p>
+              <p>テキスト欄にフォーカスがあるときは <kbd>Ctrl</kbd> + <kbd>Enter</kbd>（Mac では <kbd>⌘</kbd> + <kbd>Enter</kbd>）でも実行できます。</p>
+            </dd>
+          </div>
+          <div class="def-row">
+            <dt>クリア</dt>
+            <dd>
+              <p>テキスト・読み込んだファイル・チェック結果をまとめてリセットします。チップの絞り込み状態はそのまま残ります。</p>
+            </dd>
+          </div>
+          <div class="def-row">
+            <dt>文字数・行数</dt>
+            <dd>
+              <p><span class="ui">0 文字 · 0 行</span> のように、いま入力欄にあるテキストの文字数と行数を表示します。改行も1文字として数えます（空のときはどちらも0）。</p>
+            </dd>
+          </div>
+          <div class="def-row">
+            <dt>メッセージ帯</dt>
+            <dd>
+              <p><code>ERROR</code> は操作を続けられない問題です。空のまま実行したとき、<code>.txt</code> 以外のファイルを選んだとき、読み込みに失敗したとき、文字コードの変換に失敗したときに表示されます。</p>
+              <p><code>NOTICE</code> は、置換文字が発生したときなど、内容を確認してほしいお知らせです。</p>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="note">
+          <span class="note-kicker">TIP</span>
+          <p>文字化けが疑わしいときは、<strong>編集せずに</strong>「文字コード」を切り替えてください。一度テキストを編集すると切り替えられなくなるので、その場合はファイルをもう一度読み込みます。</p>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           04 RESULT
+           ============================================================ -->
+      <section class="g-section" id="result">
+        <div class="g-head">
+          <p class="g-kicker">04 — RESULT</p>
+          <h2>結果エリアの見方（02 — RESULT）</h2>
+          <p class="g-lead">チェック結果は「ステータス → 絞り込みチップ → 本文ハイライトと問題一覧」の順に並んでいます。どこに何が表示されるかを、表示場所ごとにまとめました。</p>
+        </div>
+
+        <div class="g-block" id="status">
+          <h3><span class="h-en">STATUS</span>ステータスと STALE</h3>
+          <dl class="def-list">
+            <div class="def-row">
+              <dt>ステータス（右上のドット）</dt>
+              <dd>
+                <p><strong>緑</strong>：検出0件（「問題は見つかりませんでした」）。<strong>黄</strong>：エラーはなく、注意か情報だけ。 <strong>赤</strong>：エラーが1件以上（「N件を検出しました」）。</p>
+              </dd>
+            </div>
+            <div class="def-row">
+              <dt>STALE バナー</dt>
+              <dd>
+                <p>チェックのあとにテキストを編集したり、「凡例・奥付を除外する」を切り替えたりすると、<span class="ui">STALE</span> のバナーが出て、結果エリアが薄くなり操作できなくなります。表示中の結果が最新ではない、という合図です。</p>
+                <p>もう一度 <span class="ui">チェック実行</span> を押すと解除されます。チップによる絞り込みだけでは STALE になりません。</p>
+              </dd>
+            </div>
+            <div class="def-row">
+              <dt>表示タイミング</dt>
+              <dd>
+                <p>結果エリアはチェックを実行したあとにだけ表示されます。実行前は入力エリアだけです。</p>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="g-block" id="filters">
+          <h3><span class="h-en">FILTER</span>絞り込みチップ（TYPE / LEVEL）</h3>
+          <p>結果エリアの上の帯に、<strong>問題の種類（TYPE）</strong>と<strong>警告レベル（LEVEL）</strong>のチップが並びます。チェックを外す（OFFにする）と、その条件に当てはまる問題だけが非表示になります。</p>
+          <dl class="def-list">
+            <div class="def-row">
+              <dt>問題の種類（TYPE）</dt>
+              <dd>ルビ／注記／かな混在／半角文字／JIS X 0208外 の5つ。カテゴリの内容は <a href="#categories">05 チェック項目</a> を参照してください。</dd>
+            </div>
+            <div class="def-row">
+              <dt>警告レベル（LEVEL）</dt>
+              <dd>エラー／注意／情報 の3つ。意味は下の <a href="#levels">警告レベルの見方</a> を参照してください。</dd>
+            </div>
+            <div class="def-row">
+              <dt>チップの中の数字</dt>
+              <dd>全件チェックしたときの<strong>合計数</strong>です。絞り込んでも数字は変わりません。どのカテゴリ・レベルに何件あるかを、絞り込む前に確認できます。</dd>
+            </div>
+            <div class="def-row">
+              <dt>ON / OFF の見た目</dt>
+              <dd><strong>ON</strong>（黒地に白抜き）＝表示する、<strong>OFF</strong>（枠線だけ）＝表示しない。チップを切り替えると、問題一覧・本文ハイライト・<span class="ui">前へ</span>／<span class="ui">次へ</span> にすぐ反映されます。</dd>
+            </div>
+            <div class="def-row">
+              <dt>かな混在をOFFにすると</dt>
+              <dd>一覧から「かな混在」が消えるだけでなく、本文中の「へ・べ・ぺ／ヘ・ベ・ペ」に付く<strong>見分け下線も消えます</strong>。</dd>
+            </div>
+            <div class="def-row">
+              <dt>絞り込みの保持</dt>
+              <dd>チップの状態は、再チェックしてもページを閉じるまで保たれます。</dd>
+            </div>
+          </dl>
+          <div class="note">
+            <span class="note-kicker">POINT</span>
+            <p>チップをすべてOFFにすると一覧は <code>NO MATCH</code>（条件に合う問題はありません）になります。チップをONに戻せば、すぐに表示が戻ります。</p>
+          </div>
+        </div>
+
+        <div class="g-block" id="highlight">
+          <h3><span class="h-en">HIGHLIGHT</span>本文ハイライト</h3>
+          <p>行番号付きで本文を表示し、問題箇所をカテゴリの色で塗ります。<strong>選択中の問題は一覧から選んだときに該当箇所へスクロールし、枠が一瞬だけ点滅</strong>します。行番号はファイル全体の行番号です。</p>
+          <div class="legend-demo" aria-label="本文ハイライトの凡例">
+            <span class="legend-title">LEGEND</span>
+            <span class="lg-item"><span class="lg-sw sw-ruby" aria-hidden="true"></span>ルビ・注記</span>
+            <span class="lg-item"><span class="lg-kana kana-h" aria-hidden="true">へ</span>ひらがな</span>
+            <span class="lg-item"><span class="lg-kana kana-k" aria-hidden="true">ヘ</span>カタカナ</span>
+            <span class="lg-item"><span class="lg-sw sw-kana" aria-hidden="true"></span>かな混在</span>
+            <span class="lg-item"><span class="lg-sw sw-half" aria-hidden="true"></span>半角文字</span>
+            <span class="lg-item"><span class="lg-sw sw-jis" aria-hidden="true"></span>JIS X 0208外</span>
+            <span class="lg-item"><span class="lg-sw sw-info" aria-hidden="true"></span>情報</span>
+          </div>
+          <dl class="def-list">
+            <div class="def-row">
+              <dt>塗りの色</dt>
+              <dd><strong>赤系</strong>＝ルビ・注記、<strong>茶系</strong>＝かな混在、<strong>黄土系</strong>＝半角文字、<strong>紫系</strong>＝JIS X 0208外、<strong>青灰系</strong>＝情報レベルの指摘（半角の注記開始記号など）。「情報」以外は、その問題のカテゴリと同じ色です。</dd>
+            </div>
+            <div class="def-row">
+              <dt>見分けの下線</dt>
+              <dd>問題として指摘されていなくても、<strong>ひらがな「へ・べ・ぺ」には青い点線</strong>、<strong>カタカナ「ヘ・ベ・ペ」にはオレンジの破線</strong>が付きます。どちらを使っているか目で追うための表示で、問題ではありません。</dd>
+            </div>
+            <div class="def-row">
+              <dt>絞り込みとの連動</dt>
+              <dd>チップをOFFにした種類・レベルは、本文の塗りからも消えます。「かな混在」をOFFにすると見分けの下線も消えます。</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="g-block" id="issues">
+          <h3><span class="h-en">ISSUES</span>問題一覧と移動</h3>
+          <div class="issue-sample" aria-hidden="true">
+            <div class="issue-sample-inner">
+              <div class="is-top">
+                <span class="sev sev-error is-boxed">エラー</span>
+                <span class="is-cat">ルビ</span>
+                <span class="is-pos">L12:8</span>
+              </div>
+              <div class="is-snippet">吾輩は猫である<mark>《ねこ</mark></div>
+              <div class="is-msg">ルビの開始「《」に対応する「》」がありません。</div>
+            </div>
+          </div>
+          <p class="issue-caption">一覧の1行には、左から順に「重大度」「カテゴリ」「位置（L行:列）」「抜粋」「理由」が表示されます。</p>
+          <dl class="def-list">
+            <div class="def-row">
+              <dt>並び順</dt>
+              <dd>本文の位置順です。同じ位置に複数の指摘があるときは、エラー → 注意 → 情報 の順に並びます。</dd>
+            </div>
+            <div class="def-row">
+              <dt>位置（L行:列）</dt>
+              <dd>ファイル全体での行と列。どちらも1から数えます。例：<code>L12:8</code> は12行目の8文字目。</dd>
+            </div>
+            <div class="def-row">
+              <dt>抜粋</dt>
+              <dd>該当箇所を強調表示し、前後18文字を含めて表示します。長い場合は省略記号（…）が付きます。</dd>
+            </div>
+            <div class="def-row">
+              <dt>クリックで選択</dt>
+              <dd>一覧の行をクリックすると、その問題が選択されて本文ハイライトの該当箇所へスクロールします。選択中の行は黒地に白抜きで表示されます。</dd>
+            </div>
+            <div class="def-row">
+              <dt>前へ / 次へ</dt>
+              <dd>絞り込み後の問題を順に移動します。端まで行くと反対側へループします。</dd>
+            </div>
+            <div class="def-row">
+              <dt>位置表示（<code>3 / 12</code>）</dt>
+              <dd>「絞り込み後の何番目 ／ 絞り込み後の件数」を表します。問題を選ぶと <code>–</code> が消えて番号が入ります。</dd>
+            </div>
+            <div class="def-row">
+              <dt>一覧の件数表示</dt>
+              <dd>全件表示しているときは「12件」。絞り込みで減ったときは「表示中の件数 / 全件数」（例：<code>3 / 12件</code>）と表示されます。</dd>
+            </div>
+            <div class="def-row">
+              <dt>空のとき</dt>
+              <dd><code>NO ISSUES</code> は指摘が0件の状態。本文ハイライトはそのまま確認できます。<code>NO MATCH</code> は絞り込みの結果が0件の状態です。</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="g-block" id="levels">
+          <h3><span class="h-en">LEVELS</span>警告レベルの見方</h3>
+          <p>問題には3つのレベルがあり、一覧の色付きドットと文字で見分けます。</p>
+          <div class="level-grid">
+            <article class="level-card sev-error">
+              <span class="sev">エラー</span>
+              <h4>記法として成立していない箇所</h4>
+              <p>対応する記号の閉じ忘れや余分な記号など、<strong>修正が必要</strong>なものです。例：ルビや注記の閉じ忘れ、対応する開始記号がない閉じ記号。</p>
+            </article>
+            <article class="level-card sev-warning">
+              <span class="sev">注意</span>
+              <h4>意図した表記か確認したい箇所</h4>
+              <p>壊れてはいませんが、表記ゆれや環境依存の可能性があります。<strong>確認してから残すか直すか</strong>を判断します。例：かな混在、半角文字、JIS X 0208外の文字。</p>
+            </article>
+            <article class="level-card sev-info">
+              <span class="sev">情報</span>
+              <h4>より標準的な書き方の提案</h4>
+              <p>そのままでも動きますが、<strong>書き方をそろえるとよい</strong>箇所です。例：半角の <code>[#</code> など、注記の開始記号に半角が混ざっている場合。</p>
+            </article>
+          </div>
+          <div class="note">
+            <span class="note-kicker">POINT</span>
+            <p>結果ヘッダーのドットは、<strong>エラーが1件以上なら赤</strong>、<strong>エラーなしで注意か情報があれば黄</strong>、<strong>0件なら緑</strong>です。件数の横にあるドットの色で、まずどこから見るかを決められます。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           05 CATEGORIES
+           ============================================================ -->
+      <section class="g-section" id="categories">
+        <div class="g-head">
+          <p class="g-kicker">05 — CATEGORIES</p>
+          <h2>チェック項目（カテゴリ別）</h2>
+          <p class="g-lead">チェックは5つのカテゴリに分かれています。結果エリアの「問題の種類」チップと同じ名前・同じ色で、何をどのレベルで拾うかをまとめました。</p>
+        </div>
+
+        <div class="cat-list">
+
+          <article class="cat-card" id="cat-ruby">
+            <header class="cat-head">
+              <div class="cat-title">
+                <span class="cat-no">01</span>
+                <h3>ルビ</h3>
+                <span class="cat-en">RUBY</span>
+              </div>
+              <div class="cat-meta">
+                <span class="cat-swatch sw-ruby" aria-hidden="true"></span>
+                <span class="sev sev-error">エラー</span>
+                <span class="sev sev-warning">注意</span>
+              </div>
+            </header>
+            <p class="cat-desc"><code>《》</code> の対応と、<code>｜</code> による親文字の指定を見ます。ルビの閉じ忘れ・入れ子・空ルビ、<code>｜</code> の対応漏れが対象です。</p>
+            <div class="cat-body">
+              <table class="rule-table has-levels">
+                <thead>
+                  <tr><th scope="col">項目</th><th scope="col">レベル</th><th scope="col">例と見方</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">「《」に対応する「》」がない</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>吾輩《わがはい</code> のように、同じ行のうちに <code>》</code> で閉じられていない。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">「《」が入れ子になっている</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>《あ《い》</code> のように、ルビの中にさらに <code>《</code> がある。ルビは入れ子にできない。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">空のルビ「《》」</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>漢字《》</code> のように中身が空。読みを入れるか、ルビ自体を消す。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">「｜」に対応する「《…》」がない</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>｜漢字</code> のように、<code>｜</code> のあと同じ行に <code>《</code> がない。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">「｜」の直後に親文字がない</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>｜《かんじ》</code> のように、<code>｜</code> の直後が <code>《</code>。親文字を入れるか、<code>｜</code> を外す。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">対応する「《」がない「》」</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>かんじ》</code> のように行き場のない <code>》</code>。<code>｜</code> と <code>《</code> の間に <code>》</code> や <code>］</code> が混ざっている場合もここで拾う。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">「《」の直前が漢字でない</th>
+                    <td class="sev-cell"><span class="sev sev-warning">注意</span></td>
+                    <td><code>かな《かな》</code> のように、直前に漢字がない。漢字以外にルビを振るなら <code>｜かな《かな》</code> と書く。対象は漢字（拡張漢字や <code>々</code>・<code>〆</code>・<code>〇</code> を含む）。</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="cat-note"><strong>閉じる範囲は同じ行の中だけ。</strong>ルビや注記をまたいで閉じることはできません。</p>
+            </div>
+          </article>
+
+          <article class="cat-card" id="cat-note">
+            <header class="cat-head">
+              <div class="cat-title">
+                <span class="cat-no">02</span>
+                <h3>注記</h3>
+                <span class="cat-en">NOTE</span>
+              </div>
+              <div class="cat-meta">
+                <span class="cat-swatch sw-note" aria-hidden="true"></span>
+                <span class="sev sev-error">エラー</span>
+                <span class="sev sev-info">情報</span>
+              </div>
+            </header>
+            <p class="cat-desc"><code>［＃ … ］</code> の注記を見ます。全角の <code>［＃</code> と <code>］</code> で閉じられているか、半角が混ざっていないかを確認します。</p>
+            <div class="cat-body">
+              <table class="rule-table has-levels">
+                <thead>
+                  <tr><th scope="col">項目</th><th scope="col">レベル</th><th scope="col">例と見方</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">「［＃」に対応する「］」がない</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>［＃改ページ</code> のように、同じ行に全角の <code>］</code> がない。行内に半角の <code>]</code> があるときは「半角の『]』が見つかりました」と案内される。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">対応する「［＃」がない「］」</th>
+                    <td class="sev-cell"><span class="sev sev-error">エラー</span></td>
+                    <td><code>改ページ］</code> のように行き場のない <code>］</code>。開始の <code>［＃</code> を確認する。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">半角が混ざった注記の開始</th>
+                    <td class="sev-cell"><span class="sev sev-info">情報</span></td>
+                    <td><code>[#</code>・<code>[＃</code>・<code>［#</code> の3パターン。全角の <code>［＃</code> に統一する。</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="cat-note"><strong>中身の書式までは判定しません。</strong>注記の開始記号と閉じ記号の対応、全角／半角の統一だけを見ています。</p>
+            </div>
+          </article>
+
+          <article class="cat-card cat-kana" id="cat-kana">
+            <header class="cat-head">
+              <div class="cat-title">
+                <span class="cat-no">03</span>
+                <h3>かな混在</h3>
+                <span class="cat-en">KANA</span>
+              </div>
+              <div class="cat-meta">
+                <span class="cat-swatch sw-kana" aria-hidden="true"></span>
+                <span class="sev sev-warning">注意</span>
+              </div>
+            </header>
+            <p class="cat-desc">形の似ている <code>へ・べ・ぺ</code>（ひらがな）と <code>ヘ・ベ・ペ</code>（カタカナ）を、まわりのかなと比べて混在していそうな箇所を探します。長音符 <code>ー</code> は判定に影響せず、<code>・</code> は別の語として扱います。助詞の「へ」は指摘しにくくしています。</p>
+            <div class="cat-body">
+              <table class="rule-table">
+                <thead>
+                  <tr><th scope="col">項目</th><th scope="col">例と見方</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">ひらがな「へ」の直後がカタカナ</th>
+                    <td><code>へリコプター</code> → <code>ヘリコプター</code>。<code>ー</code> をはさんでも同じ。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">カタカナに接する「べ」「ぺ」</th>
+                    <td><code>べッド</code>、<code>スぺース</code> のように、カタカナの直前・直後にひらがなの <code>べ</code>・<code>ぺ</code> がある。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">カタカナに続く文末の「ヘ」</th>
+                    <td><code>コンピュータヘ</code> は助詞の <code>へ</code> の可能性がある。カタカナに続く文末の <code>ヘ</code> だけを対象にし、<code>コンピュータへ</code> は指摘しない。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ひらがなの語の中・末尾にカタカナ</th>
+                    <td><code>食ベる</code>、<code>ペこぺこ</code> のように、ひらがなに挟まれた／続く <code>ベ</code>・<code>ペ</code>・<code>ヘ</code>。</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="cat-note"><strong>見分けの下線は問題ではありません。</strong>指摘されなくても、すべての <code>へ・べ・ぺ</code> に青い点線、<code>ヘ・ベ・ペ</code> にオレンジの破線が本文に付きます。「かな混在」チップをOFFにすると消えます。</p>
+            </div>
+          </article>
+
+          <article class="cat-card cat-half" id="cat-half">
+            <header class="cat-head">
+              <div class="cat-title">
+                <span class="cat-no">04</span>
+                <h3>半角文字</h3>
+                <span class="cat-en">HALF WIDTH</span>
+              </div>
+              <div class="cat-meta">
+                <span class="cat-swatch sw-half" aria-hidden="true"></span>
+                <span class="sev sev-warning">注意</span>
+              </div>
+            </header>
+            <p class="cat-desc">半角で書かれた英数字・カタカナ・カナ記号・スペースを、連続する範囲ごとにまとめて検出します。全角にそろえるかどうかの確認用です。</p>
+            <div class="cat-body">
+              <table class="rule-table">
+                <thead>
+                  <tr><th scope="col">項目</th><th scope="col">例と見方</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">半角英数字</th>
+                    <td><code>Hello</code> や <code>abc123</code> のような連続を1件として報告。長いときは24文字で省略。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">半角カタカナ</th>
+                    <td><code>ｶﾀｶﾅ</code> のような連続を1件として報告。長いときは20文字で省略。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">半角のカナ記号・句読点</th>
+                    <td><code>｡｢｣､･</code> の並び。全角に統一する。</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">半角スペース</th>
+                    <td>1個でも連続でも報告。連続しているときは「半角スペースが3個続いています」のように個数付きで案内する。</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="cat-note"><strong>タブ・改行・全角スペースは対象外。</strong>半角のピリオドやカンマなど（ASCII の記号）は検出しません。対象は、半角英数字の連続・半角カタカナ・半角のカナ記号（<code>｡｢｣､･</code>）・半角スペースです。</p>
+            </div>
+          </article>
+
+          <article class="cat-card cat-jis" id="cat-jis">
+            <header class="cat-head">
+              <div class="cat-title">
+                <span class="cat-no">05</span>
+                <h3>JIS X 0208外</h3>
+                <span class="cat-en">CHARSET</span>
+              </div>
+              <div class="cat-meta">
+                <span class="cat-swatch sw-jis" aria-hidden="true"></span>
+                <span class="sev sev-warning">注意</span>
+              </div>
+            </header>
+            <p class="cat-desc">JIS X 0208（Shift_JIS の標準的な文字集合）に含まれない文字を探します。環境依存文字や絵文字、見えない文字の混入確認用です。</p>
+            <div class="cat-body">
+              <table class="rule-table">
+                <thead>
+                  <tr><th scope="col">項目</th><th scope="col">例と見方</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">JIS X 0208に含まれない文字</th>
+                    <td>
+                      連続する対象文字を1件にまとめて報告。重複を除いて最大6種類まで<code>「文字」（U+XXXX）</code> の形で示し、残りは「ほかN文字」と表示する。
+                      <br>連続する範囲の文字が<strong>すべて Windows 拡張（CP932）で表現できる</strong>ときは、<strong>「JIS X 0208には含まれませんが、Windows拡張（CP932）では表現できる文字です…環境依存文字のため、使用するか確認してください」</strong> と案内される。
+                      <br>CP932 でも表現できない文字が混ざるときは、<strong>「Shift_JIS（JIS X 0208）に含まれない文字です」</strong> と案内される。CP932 で表現できる文字には、どちらの場合も個別に <code>・CP932拡張</code> が付く。
+                      <br>制御文字・ゼロ幅文字・結合文字・BOM などは、文字を表示せず <code>U+XXXX</code> の符号位置だけで示す。
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="cat-note"><strong>タブ・改行は対象外。</strong>Windows 環境で同じ符号位置に割り当てられる互換文字（<code>～</code>・<code>∥</code>・<code>－</code>・<code>￠</code>・<code>￡</code>・<code>￢</code>）は JIS X 0208 の範囲として扱います。</p>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           06 WORKFLOW
+           ============================================================ -->
+      <section class="g-section" id="workflow">
+        <div class="g-head">
+          <p class="g-kicker">06 — WORKFLOW</p>
+          <h2>使い方の流れ</h2>
+          <p class="g-lead">読み込んでから修正して再チェックするまで、おすすめの順番です。</p>
+        </div>
+
+        <ol class="flow">
+          <li>
+            <span class="flow-no">01</span>
+            <div class="flow-body">
+              <h3>テキストを読み込む</h3>
+              <p>貼り付け、<code>.txt</code> のドラッグ＆ドロップ、<span class="ui">ファイルを選択</span> のどれか。ファイルの場合は文字コードが自動判別され、ファイル名・サイズ・判定結果がチップで表示されます。文字化けしていたら、編集せずに「文字コード」を切り替えます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-no">02</span>
+            <div class="flow-body">
+              <h3>オプションを確認する</h3>
+              <p><span class="ui">凡例・奥付を除外する</span> は初期値ONです。凡例や奥付の中身もチェックしたいときだけOFFにします。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-no">03</span>
+            <div class="flow-body">
+              <h3>チェック実行</h3>
+              <p><span class="ui">チェック実行</span> を押すか、テキスト欄で <kbd>Ctrl</kbd> + <kbd>Enter</kbd>。結果エリアが表示され、絞り込み後の最初の問題が選択されます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-no">04</span>
+            <div class="flow-body">
+              <h3>絞り込む</h3>
+              <p>まず重大度で見るなら「警告レベル」、種類ごとなら「問題の種類」のチップをOFFにします。チップの中の数字で、表示する前に件数の見当をつけられます。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-no">05</span>
+            <div class="flow-body">
+              <h3>1件ずつ確認する</h3>
+              <p>一覧の行をクリックするか <span class="ui">前へ</span>／<span class="ui">次へ</span> で移動します。本文側で該当箇所が点滅し、抜粋と理由を確認できます。前へ／次へは端まで行くと反対側へループします。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-no">06</span>
+            <div class="flow-body">
+              <h3>直して、もう一度チェック</h3>
+              <p>テキストを編集すると結果は <span class="ui">STALE</span> になり、操作できなくなります。直したら <span class="ui">チェック実行</span> をもう一度押します。チップの絞り込み状態はそのまま残ります。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-no">07</span>
+            <div class="flow-body">
+              <h3>終わったらクリア</h3>
+              <p><span class="ui">クリア</span> でテキスト・ファイル・結果をまとめてリセットします。入力内容は保存されないので、必要な修正は元のファイルやエディタ側で行ってください。</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="note">
+          <span class="note-kicker">TIP</span>
+          <p>チップは「問題を減らす」ためではなく「見る順番を決める」ためのものです。<strong>まず「注意」をOFFにして「エラー」だけ確認し、そのあと「注意」をONに戻す</strong>と、直すべき箇所から順に片付けられます。</p>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           07 FAQ
+           ============================================================ -->
+      <section class="g-section" id="faq">
+        <div class="g-head">
+          <p class="g-kicker">07 — FAQ</p>
+          <h2>困ったとき</h2>
+          <p class="g-lead">よくあるつまずきと対処法です。見出しを押すと答えが開きます。</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq">
+            <summary>「チェック実行」が押せない</summary>
+            <div class="faq-a"><p>テキストが空のときは押せません。テキストを貼り付けるか、<code>.txt</code> ファイルを読み込んでください。<span class="ui">クリア</span> を押した直後も空の状態です。</p></div>
+          </details>
+          <details class="faq">
+            <summary>結果が灰色になって操作できない</summary>
+            <div class="faq-a"><p>チェックのあとにテキストか「凡例・奥付を除外する」を変更したため、<strong>STALE</strong> になっています。結果エリアの上に STALE バナーが出ていないか確認し、<span class="ui">チェック実行</span> をもう一度押してください。</p></div>
+          </details>
+          <details class="faq">
+            <summary>文字コードを切り替えられない</summary>
+            <div class="faq-a"><p>切り替えられるのは、ファイルを読み込んだ直後だけです。テキストを編集すると <span class="ui">編集済み</span> になり切り替えられなくなります。その場合はファイルをもう一度読み込んでから、文字コードを選び直してください。貼り付けただけのテキストでは切り替えできません。</p></div>
+          </details>
+          <details class="faq">
+            <summary>ファイルを読み込めない／文字化けする</summary>
+            <div class="faq-a">
+              <p>対応するのは拡張子が <code>.txt</code> のファイルだけです。それ以外は「対応していないファイルです」と表示されます。</p>
+              <p>文字化けするときは、編集せずに「文字コード」を <span class="ui">UTF-8</span> か <span class="ui">Shift_JIS</span> に切り替えてみてください。自動判別で正しく解釈できないバイトがあった場合は <code>NOTICE</code> で置換文字の個数が表示されます。</p>
+            </div>
+          </details>
+          <details class="faq">
+            <summary>問題が0件なのに、本文に色や下線が付いている</summary>
+            <div class="faq-a"><p>青い点線（ひらがな）とオレンジの破線（カタカナ）は、すべての <code>へ・べ・ぺ</code>／<code>ヘ・ベ・ペ</code> に付く<strong>見分け表示</strong>で、問題ではありません。「かな混在」チップをOFFにすると消えます。青い点線・オレンジの破線以外の塗りがある場合は、問題として検出されています。</p></div>
+          </details>
+          <details class="faq">
+            <summary>凡例や奥付の中身を指摘される</summary>
+            <div class="faq-a"><p><span class="ui">凡例・奥付を除外する</span> がONになっているか確認してください。除外されるのは、先頭の <code>-</code> だけの行2本に挟まれた「テキスト中に現れる記号について」のブロックと、ファイル後半の「底本：」以降だけです。形が少し違うと除外されません。</p></div>
+          </details>
+          <details class="faq">
+            <summary>「前へ / 次へ」が押せない／「– / 0」と表示される</summary>
+            <div class="faq-a"><p>絞り込みの結果、対象が0件になっています。<code>NO MATCH</code> と表示されているときは、チップをクリックして絞り込みを戻してください。STALE のときも前へ／次へは押せません。</p></div>
+          </details>
+          <details class="faq">
+            <summary>チップの数字が減らない</summary>
+            <div class="faq-a"><p>チップの中の数字は<strong>全件チェックしたときの合計</strong>です。絞り込みでは変わりません。いま何件表示しているかは、問題一覧の見出し横（例：<code>3 / 12件</code>）と <code>3 / 12</code> の位置表示で確認できます。</p></div>
+          </details>
+          <details class="faq">
+            <summary>ダーク／ライトを切り替えたい</summary>
+            <div class="faq-a"><p>画面左下のトグルで切り替えます。このガイドとツールで設定は共通です。初回は端末の設定（<code>prefers-color-scheme</code>）に合わせ、切り替えた内容はブラウザに保存されます。</p></div>
+          </details>
+          <details class="faq">
+            <summary>入力した内容はどこかに送られる？</summary>
+            <div class="faq-a"><p>送信されません。通信を禁止する設定（CSP の <code>connect-src 'none'</code>）で動いており、本文やチェック結果が保存されることもありません。ページを閉じると消えます。くわしくは <a href="#privacy">08 データとテーマ</a> を参照してください。</p></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           08 PRIVACY / THEME
+           ============================================================ -->
+      <section class="g-section" id="privacy">
+        <div class="g-head">
+          <p class="g-kicker">08 — DATA &amp; THEME</p>
+          <h2>データの扱いとテーマ</h2>
+          <p class="g-lead">このツールは、入力したテキストをどこにも送らず、ブラウザの中だけで検査します。</p>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card">
+            <p class="info-kicker">LOCAL ONLY</p>
+            <h3>ブラウザ内だけで処理</h3>
+            <p>入力内容やチェック結果をサーバーへ送る処理はありません。検査も、文字コードの判別も、すべてこのページの中で完結します。</p>
+          </article>
+          <article class="info-card">
+            <p class="info-kicker">NO NETWORK</p>
+            <h3>通信しない設定</h3>
+            <p><code>connect-src 'none'</code> で外部への通信を禁止しています。フォント（Inter / IBM Plex Mono）と文字集合の判定表はファイルに埋め込まれているので、オフラインでも動きます。</p>
+          </article>
+          <article class="info-card">
+            <p class="info-kicker">SINGLE FILE</p>
+            <h3>単一の HTML で完結</h3>
+            <p>ビルド済みの HTML ファイル1つで動作します。インストールもアカウントも不要で、ファイルを保存すれば手元でも開けます。</p>
+          </article>
+        </div>
+
+        <div class="g-block" id="theme">
+          <h3><span class="h-en">THEME</span>テーマと保存されるもの</h3>
+          <dl class="def-list">
+            <div class="def-row">
+              <dt>テーマ切替</dt>
+              <dd>画面左下のトグルでライト／ダークを切り替えます。選択は <code>localStorage</code> の <code>darkModeEnabled</code> に保存され、ツールとサイト内のほかのページで共通です。</dd>
+            </div>
+            <div class="def-row">
+              <dt>保存されるもの</dt>
+              <dd>保存される設定は<strong>テーマ設定だけ</strong>です。入力した本文・読み込んだファイル・チェック結果は保存されず、ページを再読み込みすると消えます。</dd>
+            </div>
+            <div class="def-row">
+              <dt>対応ブラウザ</dt>
+              <dd>現行のモダンブラウザ（Chrome / Edge / Firefox / Safari）。ファイルの読み込みと文字コードの自動判別には <code>TextDecoder</code> を使っています。</dd>
+            </div>
+            <div class="def-row">
+              <dt>ライセンス</dt>
+              <dd>チェッカーのコードは MIT License です。フォントは SIL Open Font License 1.1（Inter / IBM Plex Mono）に従います。</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="guide-footer">
+  <div class="guide-footer-inner">
+    <div>
+      <p class="footer-en">AOZORA BUNKO — TEXT CHECKER / GUIDE</p>
+      <p class="footer-jp">このガイドは別タブで開いたまま使えます。ツールと行き来しながら確認してください。</p>
+    </div>
+    <div class="guide-footer-actions">
+      <a class="guide-action is-primary" href="__TOOL_HREF__" target="_blank" rel="noopener">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="guide-action" href="tools.html">ツール一覧へ戻る</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>

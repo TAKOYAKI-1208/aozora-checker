@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build the single-file Aozora Checker (index.html).
+"""Build the single-file Aozora Checker (index.html) and its usage guide (aozora-guide.html).
 
 Usage (from the repository root):
     python tools/build.py
+    python tools/build.py --tool-href aozora.html --out-dir dist   # public-site variant
 """
 
+import argparse
 import base64
 import json
 import sys
@@ -13,7 +15,6 @@ from pathlib import Path
 ROOT = Path(".")
 SRC = ROOT / "src"
 FONTS = ROOT / "fonts"
-OUT = ROOT / "index.html"
 
 FONT_FILES = {
     "__FONT_INTER__": "Inter-Variable.woff2",
@@ -21,7 +22,7 @@ FONT_FILES = {
     "__FONT_PLEX_600__": "IBMPlexMono-600.woff2",
 }
 
-PLACEHOLDERS = (
+TOOL_PLACEHOLDERS = (
     *FONT_FILES.keys(),
     "__JIS_B64__",
     "__CP932_B64__",
@@ -29,24 +30,27 @@ PLACEHOLDERS = (
     "/*__SCRIPT__*/",
 )
 
+GUIDE_PLACEHOLDERS = (
+    *FONT_FILES.keys(),
+    "/*__STYLE__*/",
+    "/*__SCRIPT__*/",
+    "__TOOL_HREF__",
+)
 
-def main() -> int:
-    if not (SRC / "template.html").is_file():
-        print(
-            "error: run this script from the repository root: python tools/build.py",
-            file=sys.stderr,
-        )
-        return 1
 
+def embed_fonts(css: str) -> str:
+    for placeholder, filename in FONT_FILES.items():
+        encoded = base64.b64encode((FONTS / filename).read_bytes()).decode("ascii")
+        css = css.replace(placeholder, encoded)
+    return css
+
+
+def build_tool() -> str:
     tpl = (SRC / "template.html").read_text(encoding="utf-8")
-    style = (SRC / "style.css").read_text(encoding="utf-8")
+    style = embed_fonts((SRC / "style.css").read_text(encoding="utf-8"))
     core = (SRC / "core.js").read_text(encoding="utf-8")
     ui = (SRC / "ui.js").read_text(encoding="utf-8")
     tables = json.loads((SRC / "tables.json").read_text(encoding="utf-8"))
-
-    for placeholder, filename in FONT_FILES.items():
-        encoded = base64.b64encode((FONTS / filename).read_bytes()).decode("ascii")
-        style = style.replace(placeholder, encoded)
 
     core = core.replace("__JIS_B64__", tables["jis"]).replace("__CP932_B64__", tables["cp932"])
 
@@ -54,18 +58,77 @@ def main() -> int:
     if "</script" in script.lower():
         raise SystemExit("error: script contains a closing </script tag")
 
-    for ph in PLACEHOLDERS:
+    for ph in TOOL_PLACEHOLDERS:
         if ph in style or ph in script:
             raise SystemExit(f"error: unresolved placeholder {ph}")
 
     html = tpl.replace("/*__STYLE__*/", style.strip()).replace("/*__SCRIPT__*/", script.strip())
 
-    for ph in PLACEHOLDERS:
+    for ph in TOOL_PLACEHOLDERS:
         if ph in html:
             raise SystemExit(f"error: unresolved placeholder {ph}")
+    return html
 
-    OUT.write_text(html, encoding="utf-8", newline="\n")
-    print(f"written {OUT.resolve()} ({len(html)} chars)")
+
+def build_guide(tool_href: str) -> str:
+    tpl = (SRC / "guide.html").read_text(encoding="utf-8")
+    style = embed_fonts((SRC / "guide.css").read_text(encoding="utf-8"))
+    script = (SRC / "guide.js").read_text(encoding="utf-8")
+
+    if "</script" in script.lower():
+        raise SystemExit("error: guide script contains a closing </script tag")
+    if "</style" in style.lower():
+        raise SystemExit("error: guide style contains a closing </style tag")
+
+    for ph in (*FONT_FILES.keys(), "/*__STYLE__*/", "/*__SCRIPT__*/"):
+        if ph in style or ph in script:
+            raise SystemExit(f"error: unresolved placeholder {ph}")
+
+    html = (
+        tpl.replace("/*__STYLE__*/", style.strip())
+        .replace("/*__SCRIPT__*/", script.strip())
+        .replace("__TOOL_HREF__", tool_href)
+    )
+
+    for ph in GUIDE_PLACEHOLDERS:
+        if ph in html:
+            raise SystemExit(f"error: unresolved placeholder {ph}")
+    return html
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build the Aozora Checker and its usage guide.")
+    parser.add_argument(
+        "--tool-href",
+        default="index.html",
+        help="Link target used by the guide's tool buttons (default: index.html; use aozora.html for the public site).",
+    )
+    parser.add_argument(
+        "--out-dir",
+        default=".",
+        help="Directory to write index.html and aozora-guide.html into (default: repository root).",
+    )
+    args = parser.parse_args()
+
+    if not (SRC / "template.html").is_file() or not (SRC / "guide.html").is_file():
+        print(
+            "error: run this script from the repository root: python tools/build.py",
+            file=sys.stderr,
+        )
+        return 1
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    tool_html = build_tool()
+    tool_path = out_dir / "index.html"
+    tool_path.write_text(tool_html, encoding="utf-8", newline="\n")
+    print(f"written {tool_path.resolve()} ({len(tool_html)} chars)")
+
+    guide_html = build_guide(args.tool_href)
+    guide_path = out_dir / "aozora-guide.html"
+    guide_path.write_text(guide_html, encoding="utf-8", newline="\n")
+    print(f"written {guide_path.resolve()} ({len(guide_html)} chars)")
     return 0
 
 

@@ -912,15 +912,37 @@
     return true;
   });
 
-  test('back link is fixed top-right outside the page like the solar-system tool', function () {
-    const link = document.querySelector('body > a.back-link');
-    if (!link) return 'back link is not a direct child of body';
-    if (link.getAttribute('href') !== 'tools.html') return 'href: ' + link.getAttribute('href');
-    if (link.textContent.indexOf('ツール一覧へ戻る') === -1) return 'label: ' + link.textContent;
-    const cs = getComputedStyle(link);
+  test('top-right actions are fixed outside the page like the solar-system tool', function () {
+    const bar = document.querySelector('body > .top-actions');
+    if (!bar) return 'top-actions is not a direct child of body';
+    const cs = getComputedStyle(bar);
     if (cs.position !== 'fixed') return 'position: ' + cs.position;
     if (cs.top === 'auto' || cs.right === 'auto') return 'not anchored top-right';
+    const link = bar.querySelector('a.back-link');
+    if (!link) return 'back link is not inside top-actions';
+    if (link.getAttribute('href') !== 'tools.html') return 'href: ' + link.getAttribute('href');
+    if (link.textContent.indexOf('ツール一覧へ戻る') === -1) return 'label: ' + link.textContent;
     if (document.querySelector('.site-footer .back-link')) return 'old footer back link remains';
+    return true;
+  });
+
+  test('usage guide link opens in a new tab next to the back link', function () {
+    const bar = document.querySelector('body > .top-actions');
+    if (!bar) return 'top-actions missing';
+    const guide = bar.querySelector('a.guide-link');
+    if (!guide) return 'guide link missing';
+    if (guide.getAttribute('href') !== 'aozora-guide.html') return 'href: ' + guide.getAttribute('href');
+    if (guide.getAttribute('target') !== '_blank') return 'target: ' + guide.getAttribute('target');
+    const rel = (guide.getAttribute('rel') || '').split(/\s+/);
+    if (rel.indexOf('noopener') === -1) return 'rel: ' + guide.getAttribute('rel');
+    if (guide.textContent.indexOf('使い方') === -1) return 'label: ' + guide.textContent;
+    const back = bar.querySelector('a.back-link');
+    if (!back) return 'back link missing';
+    if (!(guide.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'guide link is not before the back link';
+    const gr = guide.getBoundingClientRect();
+    const br = back.getBoundingClientRect();
+    if (Math.abs(gr.top - br.top) > 2) return 'links are not on the same row';
+    if (gr.right > br.left + 0.5) return 'guide link overlaps the back link';
     return true;
   });
 

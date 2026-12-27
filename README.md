@@ -18,24 +18,36 @@
 - **フィルタ** — 重大度・種類での絞り込みと「前へ / 次へ」移動
 - **テーマ切替** — ライト / ダークテーマ（サイト共通の `darkModeEnabled` を使用）
 - **ファイル入力** — テキストの貼り付けに加え、`.txt` ファイルのドラッグ＆ドロップに対応
+- **使い方ガイド** — 右上の「使い方」から `aozora-guide.html` を別タブで開き、画面の見方とカテゴリ別のチェック項目をツールを見ながら確認できる（ガイドも単一 HTML・通信なし）
 
 ## 使い方
 
 1. `index.html` をブラウザで開く（または公開ページへアクセス）
 2. 本文を貼り付けるか、`.txt` ファイルを画面にドロップ
-3. 「チェック」を押す（「凡例・奥付を除外する」は初期状態で ON です）
+3. 「チェック実行」を押す（「凡例・奥付を除外する」は初期状態で ON です）
 4. 検出後、結果エリアの「問題の種類」「警告レベル」チップで表示を絞り込む
 5. 問題を一覧から選ぶと、本文の該当箇所がハイライトされます
+
+右上の「使い方」を押すと、使い方ガイド（`aozora-guide.html`）が新しいタブで開きます。
+ガイドは別タブに残したままツールを操作できるので、画面の見方やカテゴリ別のチェック項目を確認しながら使えます。
 
 オフラインでも動作します。フォントと JIS X 0208 の判定表は `index.html` に埋め込まれています。
 
 ## 開発
 
-`index.html` は `src/` のファイルから生成されます。ビルドには Python 3 が必要です。
+`index.html` と `aozora-guide.html` は `src/` のファイルから生成されます。ビルドには Python 3 が必要です。
 
 ```sh
-python tools/build.py      # src/ と fonts/ から index.html を生成
-python tests/run_tests.py  # ヘッドレス Chrome で回帰テストを実行
+python tools/build.py        # index.html と aozora-guide.html を生成
+python tests/run_tests.py    # ヘッドレス Chrome で回帰テストを実行
+python tests/check_guide.py  # 使い方ガイドの静的チェック
+```
+
+公開サイト向け（ガイド内の「ツールを開く」を `aozora.html` に向ける）には、出力先を分けてビルドします。
+
+```sh
+python tools/build.py --tool-href aozora.html --out-dir dist
+# dist/index.html を公開先の aozora.html へ、dist/aozora-guide.html を公開先の aozora-guide.html へコピー
 ```
 
 テストの実行には Chrome / Chromium / Edge のいずれかが必要です。
@@ -46,33 +58,40 @@ python tests/run_tests.py  # ヘッドレス Chrome で回帰テストを実行
 ```text
 .
 ├── index.html          # ビルド済みの単一 HTML（そのまま配布・公開できる）
+├── aozora-guide.html   # ビルド済みの使い方ガイド（単一 HTML・別タブで開く）
 ├── src/
-│   ├── template.html   # HTML の骨格（style / script の差し込み口）
-│   ├── style.css       # スタイル（フォントはプレースホルダ）
+│   ├── template.html   # ツールの HTML の骨格（style / script の差し込み口）
+│   ├── style.css       # ツールのスタイル（フォントはプレースホルダ）
 │   ├── core.js         # チェックエンジン・文字コード判定・JIS 判定
 │   ├── ui.js           # 画面の描画・イベント処理
-│   └── tables.json     # JIS X 0208 / CP932 判定表（Base64）
+│   ├── tables.json     # JIS X 0208 / CP932 判定表（Base64）
+│   ├── guide.html      # 使い方ガイドの HTML の骨格
+│   ├── guide.css       # 使い方ガイドのスタイル
+│   └── guide.js        # 使い方ガイドのテーマ切替・目次ハイライト
 ├── fonts/              # 埋め込みフォント（woff2）とライセンス
 ├── tools/
 │   └── build.py        # 単一 HTML へのビルドスクリプト
 └── tests/
     ├── run_tests.py    # ヘッドレスブラウザでのテストランナー
-    └── tests.js        # テスト本体
+    ├── tests.js        # テスト本体
+    └── check_guide.py  # ガイドの静的チェック
 ```
 
 ### ビルドの仕組み
 
 `tools/build.py` は次の処理を行います。
 
-1. `style.css` のフォント用プレースホルダを `fonts/*.woff2` の Base64 データに置換
+1. `style.css` / `guide.css` のフォント用プレースホルダを `fonts/*.woff2` の Base64 データに置換
 2. `core.js` の判定表プレースホルダを `tables.json` のデータに置換
 3. `template.html` の `/*__STYLE__*/` と `/*__SCRIPT__*/` を置換して `index.html` を出力
+4. `guide.html` の `/*__STYLE__*/`・`/*__SCRIPT__*/`・`__TOOL_HREF__` を置換して `aozora-guide.html` を出力
+   （`--tool-href` の既定値は `index.html`。公開用は `aozora.html` を指定）
 
 未置換のプレースホルダが残っていないこと、スクリプト内に `</script` が含まれないことを確認してから書き出します。
 
 ## セキュリティ・プライバシー
 
-- `index.html` には次の Content Security Policy を設定しています。
+- `index.html` と `aozora-guide.html` には次の Content Security Policy を設定しています。
   `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'`
 - 外部への通信（`connect-src`）を禁止しており、入力内容がどこかへ送信されることはありません
 - 解析処理・フォント・判定表はすべて 1 ファイルに含まれています

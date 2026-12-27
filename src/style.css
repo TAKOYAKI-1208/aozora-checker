@@ -312,14 +312,23 @@ a {
   }
 }
 
-/* ---------- Back link (fixed top-right, matching the solar-system tool) ---------- */
+/* ---------- Top-right actions (fixed, matching the solar-system tool) ---------- */
 
-.back-link {
+.top-actions {
   position: fixed;
   top: 28px;
   right: 30px;
   z-index: 55;
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-actions .back-link,
+.top-actions .guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   padding: 9px 12px;
   border: 1px solid var(--line);
@@ -334,8 +343,21 @@ a {
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-.back-link:hover,
-.back-link:focus-visible {
+.top-actions .guide-link {
+  text-decoration: none;
+}
+
+.guide-link-mark {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.top-actions .back-link:hover,
+.top-actions .back-link:focus-visible,
+.top-actions .guide-link:hover,
+.top-actions .guide-link:focus-visible {
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
@@ -1880,9 +1902,14 @@ kbd {
     padding: 60px 0 24px;
   }
 
-  .back-link {
+  .top-actions {
     top: 16px;
     right: 16px;
+    gap: 6px;
+  }
+
+  .top-actions .back-link,
+  .top-actions .guide-link {
     padding: 8px;
     font-size: 0.68rem;
   }
