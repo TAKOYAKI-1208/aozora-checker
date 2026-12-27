@@ -64,14 +64,21 @@
           <p class="section-kicker">01 — INPUT</p>
           <h2 id="inputTitle">テキストを読み込む</h2>
         </div>
-        <div class="encoding-control">
-          <label for="encodingSelect"><span class="label-en">ENCODING</span>文字コード</label>
-          <div class="select-wrap">
-            <select id="encodingSelect" disabled title="ファイルを読み込むと選択できます">
-              <option value="auto">自動判別</option>
-              <option value="utf-8">UTF-8</option>
-              <option value="shift_jis">Shift_JIS</option>
-            </select>
+        <div class="input-options">
+          <label class="option-check" for="excludeBoilerplate" title="冒頭の凡例ブロックと末尾の底本・奥付ブロックをチェック対象から除外します">
+            <input type="checkbox" id="excludeBoilerplate" checked>
+            <span class="option-box" aria-hidden="true"></span>
+            <span class="option-text">凡例・奥付を除外する</span>
+          </label>
+          <div class="encoding-control">
+            <label for="encodingSelect"><span class="label-en">ENCODING</span>文字コード</label>
+            <div class="select-wrap">
+              <select id="encodingSelect" disabled title="ファイルを読み込むと選択できます">
+                <option value="auto">自動判別</option>
+                <option value="utf-8">UTF-8</option>
+                <option value="shift_jis">Shift_JIS</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>

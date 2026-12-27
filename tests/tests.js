@@ -366,6 +366,91 @@
     return typeof r.text === 'string' && r.error === true && r.text.indexOf('A') !== -1;
   });
 
+  /* ---------- boilerplate exclusion (legend / colophon) ---------- */
+
+  const BOILERPLATE_SAMPLE = [
+    '-------------------------------------------------------',
+    '【テキスト中に現れる記号について】',
+    '',
+    '《》：ルビ　（例）半角 ABC',
+    '｜：ルビの付く文字列の始まり 漢字《かんじ',
+    '-------------------------------------------------------',
+    '本文です。べッドへ行く。',
+    '',
+    '吾輩は猫である。',
+    '',
+    '',
+    '底本：「吾輩は猫である」',
+    '入力：テスト 2020年1月1日',
+    '青空文庫'
+  ].join('\n');
+
+  function analyzeEx(text) {
+    return core.analyzeText(text, { excludeBoilerplate: true });
+  }
+
+  test('legend and colophon blocks are excluded from analysis', function () {
+    const r = analyzeEx(BOILERPLATE_SAMPLE);
+    if (r.issues.length !== 1) return 'issue count: ' + r.issues.length + ' ' + JSON.stringify(r.issues.map(function (i) { return i.line + ':' + i.ruleId; }));
+    if (r.issues[0].line !== 7) return 'line: ' + r.issues[0].line;
+    if (r.issues[0].ruleId !== 'kana.mixed') return 'rule: ' + r.issues[0].ruleId;
+    if (r.kanaMarks.length !== 2) return 'kanaMarks: ' + r.kanaMarks.length;
+    for (let i = 0; i < r.kanaMarks.length; i++) {
+      const line = core.locateOffset(r.lineStarts, BOILERPLATE_SAMPLE, r.kanaMarks[i].start).line;
+      if (line !== 7) return 'kana mark on line ' + line;
+    }
+    return r.excludedLines.join(',') === '1,2,3,4,5,6,12,13,14' ? true : 'excludedLines: ' + r.excludedLines.join(',');
+  });
+
+  test('exclusion is off by default and when option is disabled', function () {
+    const off = analyze(BOILERPLATE_SAMPLE);
+    const offExplicit = core.analyzeText(BOILERPLATE_SAMPLE, { excludeBoilerplate: false });
+    const dfltExplicit = core.analyzeText(BOILERPLATE_SAMPLE);
+    if (off.excludedLines.length !== 0) return 'default excludedLines: ' + off.excludedLines.join(',');
+    if (off.issues.length !== offExplicit.issues.length || off.issues.length !== dfltExplicit.issues.length) return 'option false mismatch';
+    if (!off.issues.some(function (it) { return it.line === 4; })) return 'legend issue missing on line 4';
+    if (!off.issues.some(function (it) { return it.line === 5 && it.ruleId === 'ruby.unclosed'; })) return 'legend ruby issue missing on line 5';
+    if (!off.issues.some(function (it) { return it.line === 13 && it.category === 'half'; })) return 'colophon issue missing on line 13';
+    return true;
+  });
+
+  test('legend block requires two 20+ hyphen delimiter lines with heading', function () {
+    const noHeading = '-------------------------------------------------------\nABC\n-------------------------------------------------------\n本文\n';
+    const r1 = analyzeEx(noHeading);
+    if (!r1.issues.some(function (it) { return it.line === 2 && it.category === 'half'; })) return 'two delimiters without heading should not exclude';
+    const oneDelim = '-------------------------------------------------------\n【テキスト中に現れる記号について】\nABC\n';
+    const r2 = analyzeEx(oneDelim);
+    if (!r2.issues.some(function (it) { return it.line === 3 && it.category === 'half'; })) return 'single delimiter should not exclude';
+    const shortDelim = '-------------------\n【テキスト中に現れる記号について】\n-------------------\nABC\n';
+    const r3 = analyzeEx(shortDelim);
+    if (!r3.issues.some(function (it) { return it.line === 4 && it.category === 'half'; })) return '19-hyphen delimiter should not exclude';
+    return true;
+  });
+
+  test('colophon block starts only in the latter half and skips to EOF', function () {
+    const early = '底本：ABC\n' + new Array(21).join('本文\n');
+    const rEarly = analyzeEx(early);
+    if (!rEarly.issues.some(function (it) { return it.line === 1 && it.category === 'half'; })) return 'early 底本 should not be excluded';
+
+    const body = new Array(9).join('吾輩は猫である。\n'); // 8 lines
+    const tail = body + '\n\n底本：「吾輩は猫である」\n入力：テスト 2020年1月1日\n青空文庫\n';
+    const rTail = analyzeEx(tail);
+    if (rTail.issues.length !== 0) return 'colophon issues leaked: ' + JSON.stringify(rTail.issues.map(function (i) { return i.line + ':' + i.ruleId; }));
+    if (rTail.excludedLines.join(',') !== '11,12,13,14') return 'tail excludedLines: ' + rTail.excludedLines.join(',');
+
+    // Fallback: no blank lines before 底本：, still detected in the latter half.
+    const tailNoBlanks = body + '本文\n底本：「吾輩は猫である」\n入力：2020年\n';
+    const rFallback = analyzeEx(tailNoBlanks);
+    if (rFallback.issues.length !== 0) return 'fallback colophon issues leaked: ' + JSON.stringify(rFallback.issues.map(function (i) { return i.line + ':' + i.ruleId; }));
+    if (rFallback.excludedLines.length !== 3) return 'fallback excludedLines: ' + rFallback.excludedLines.join(',');
+
+    // Body issue before the colophon keeps its global line number.
+    const withIssue = 'ABC\n' + new Array(9).join('吾輩は猫である。\n') + '\n底本：「テスト」\n2020年\n';
+    const rIssue = analyzeEx(withIssue);
+    if (rIssue.issues.length !== 1 || rIssue.issues[0].line !== 1) return 'body issue mismatch: ' + JSON.stringify(rIssue.issues.map(function (i) { return i.line + ':' + i.ruleId; }));
+    return true;
+  });
+
   /* ---------- DOM integration ---------- */
 
   const input = document.getElementById('inputText');
@@ -585,6 +670,70 @@
     toggle.click();
     if (document.documentElement.dataset.theme !== before) return 'theme did not revert';
     return label.indexOf('切り替える') !== -1;
+  });
+
+  test('boilerplate exclusion checkbox exists and is checked by default', function () {
+    const cb = document.getElementById('excludeBoilerplate');
+    if (!cb) return 'checkbox missing';
+    if (cb.type !== 'checkbox') return 'not a checkbox';
+    if (!cb.checked) return 'not checked by default';
+    const label = document.querySelector('label[for="excludeBoilerplate"]');
+    if (!label || label.textContent.indexOf('凡例・奥付を除外する') === -1) return 'label missing';
+    return true;
+  });
+
+  test('runCheck excludes legend/colophon with global line numbers and plain excluded lines', function () {
+    app.clearAll();
+    const cb = document.getElementById('excludeBoilerplate');
+    cb.checked = true;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+    setInput(BOILERPLATE_SAMPLE);
+    checkBtn.click();
+    const st = app.getState();
+    if (st.issues.length !== 1) return 'issue count ' + st.issues.length;
+    if (st.issues[0].line !== 7) return 'issue line ' + st.issues[0].line;
+    if (document.getElementById('statAll').textContent !== '1') return 'statAll ' + document.getElementById('statAll').textContent;
+    const lines = highlight.querySelectorAll('.hl-line');
+    if (lines.length !== 14) return 'line count ' + lines.length;
+    const excluded = [1, 2, 3, 4, 5, 6, 12, 13, 14];
+    for (let i = 0; i < excluded.length; i++) {
+      const el = highlight.querySelector('.hl-line[data-line="' + excluded[i] + '"]');
+      if (!el) return 'missing line ' + excluded[i];
+      if (el.querySelector('.hl-seg')) return 'excluded line ' + excluded[i] + ' is highlighted';
+    }
+    const first = highlight.querySelector('.hl-line[data-line="1"] .hl-code');
+    if (!first || first.textContent !== '-------------------------------------------------------') return 'excluded line text changed';
+    if (!highlight.querySelector('.hl-line[data-line="7"] .hl-seg')) return 'body line is not highlighted';
+    if (document.getElementById('navPos').textContent !== '1 / 1') return 'navPos ' + document.getElementById('navPos').textContent;
+    return true;
+  });
+
+  test('toggling boilerplate option marks results stale and recheck follows option', function () {
+    const cb = document.getElementById('excludeBoilerplate');
+    cb.checked = false;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!document.getElementById('results').classList.contains('is-stale')) return 'not marked stale';
+    if (document.getElementById('staleBanner').hidden !== false) return 'stale banner hidden';
+    checkBtn.click();
+    const st = app.getState();
+    const expectedOff = core.analyzeText(BOILERPLATE_SAMPLE, { excludeBoilerplate: false });
+    if (st.issues.length !== expectedOff.issues.length) return 'off count ' + st.issues.length + ' vs ' + expectedOff.issues.length;
+    if (!st.issues.some(function (it) { return it.line === 4; })) return 'legend issue missing when option off';
+    if (!st.issues.some(function (it) { return it.line === 13; })) return 'colophon issue missing when option off';
+    if (!highlight.querySelector('.hl-line[data-line="4"] .hl-seg')) return 'legend line not highlighted when off';
+    if (highlight.querySelectorAll('.hl-line').length !== 14) return 'line count shifted when off';
+    if (document.getElementById('navPos').textContent.indexOf('1 / ' + expectedOff.issues.length) !== 0) return 'navPos off ' + document.getElementById('navPos').textContent;
+
+    cb.checked = true;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!document.getElementById('results').classList.contains('is-stale')) return 'toggle back not stale';
+    checkBtn.click();
+    if (app.getState().issues.length !== 1) return 'on count after recheck ' + app.getState().issues.length;
+    if (highlight.querySelector('.hl-line[data-line="4"] .hl-seg')) return 'legend line still highlighted after re-enabling';
+    app.clearAll();
+    cb.checked = true;
+    cb.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
   });
 
   test('embedded tables classify representative code points', function () {

@@ -189,6 +189,79 @@
   }
 
   /* ============================================================
+   *  Boilerplate detection (Aozora legend / colophon)
+   * ============================================================ */
+
+  const LEGEND_DELIMITER_RE = /^-{20,}$/;
+  const LEGEND_HEADING = 'テキスト中に現れる記号について';
+  const COLOPHON_PREFIX = '底本：';
+
+  function lineContentAt(text, lineStarts, lineIndex) {
+    return text.slice(lineStarts[lineIndex], getLineContentEnd(text, lineStarts, lineIndex));
+  }
+
+  // Returns a boolean per line (0-based) that is true for lines to skip.
+  function detectExcludedLines(text, lineStarts) {
+    const lineCount = lineStarts.length;
+    const excluded = new Array(lineCount).fill(false);
+
+    // Front legend block: the first two lines made only of 20+ ASCII hyphens,
+    // provided the standard heading appears between them.
+    let firstDelimiter = -1;
+    let secondDelimiter = -1;
+    for (let li = 0; li < lineCount; li++) {
+      if (!LEGEND_DELIMITER_RE.test(lineContentAt(text, lineStarts, li).trim())) continue;
+      if (firstDelimiter < 0) {
+        firstDelimiter = li;
+      } else {
+        secondDelimiter = li;
+        break;
+      }
+    }
+    if (firstDelimiter >= 0 && secondDelimiter > firstDelimiter) {
+      const regionStart = lineStarts[firstDelimiter];
+      const regionEnd = getLineContentEnd(text, lineStarts, secondDelimiter);
+      if (text.slice(regionStart, regionEnd).includes(LEGEND_HEADING)) {
+        for (let li = firstDelimiter; li <= secondDelimiter; li++) excluded[li] = true;
+      }
+    }
+
+    // Tail colophon block: a line starting with "底本：" in the latter half.
+    // Prefer a candidate preceded by two or more blank lines, then fall back to
+    // the first candidate in the latter half.
+    let fallbackStart = -1;
+    let colophonStart = -1;
+    for (let li = 0; li < lineCount; li++) {
+      if (li * 2 < lineCount) continue;
+      if (excluded[li]) continue;
+      if (!lineContentAt(text, lineStarts, li).startsWith(COLOPHON_PREFIX)) continue;
+      if (fallbackStart < 0) fallbackStart = li;
+      if (
+        li >= 2 &&
+        lineContentAt(text, lineStarts, li - 1).trim() === '' &&
+        lineContentAt(text, lineStarts, li - 2).trim() === ''
+      ) {
+        colophonStart = li;
+        break;
+      }
+    }
+    if (colophonStart < 0) colophonStart = fallbackStart;
+    if (colophonStart >= 0) {
+      for (let li = colophonStart; li < lineCount; li++) excluded[li] = true;
+    }
+
+    return excluded;
+  }
+
+  function excludedLineNumbers(excluded) {
+    const lines = [];
+    for (let li = 0; li < excluded.length; li++) {
+      if (excluded[li]) lines.push(li + 1);
+    }
+    return lines;
+  }
+
+  /* ============================================================
    *  Analyzer: Aozora notation, kana, half-width, JIS X 0208
    * ============================================================ */
 
@@ -587,7 +660,9 @@
     }
   }
 
-  function analyzeText(text) {
+  function analyzeText(text, options) {
+    const opts = options || {};
+    const excludeBoilerplate = opts.excludeBoilerplate === true;
     const lineStarts = buildLineStarts(text);
     const issues = [];
     const kanaMarks = [];
@@ -596,6 +671,21 @@
     scanKana(text, issues, kanaMarks);
     scanHalfWidth(text, issues);
     scanJis(text, issues);
+
+    const excluded = excludeBoilerplate
+      ? detectExcludedLines(text, lineStarts)
+      : new Array(lineStarts.length).fill(false);
+
+    if (excludeBoilerplate) {
+      for (let i = issues.length - 1; i >= 0; i--) {
+        const lineIndex = lineIndexForOffset(lineStarts, issues[i].start);
+        if (excluded[lineIndex]) issues.splice(i, 1);
+      }
+      for (let i = kanaMarks.length - 1; i >= 0; i--) {
+        const lineIndex = lineIndexForOffset(lineStarts, kanaMarks[i].start);
+        if (excluded[lineIndex]) kanaMarks.splice(i, 1);
+      }
+    }
 
     issues.sort((a, b) => a.start - b.start || a.end - b.end || SEV_RANK[a.severity] - SEV_RANK[b.severity]);
 
@@ -608,7 +698,12 @@
       it.snippetHtml = buildSnippetHtml(text, it.start, it.end, lineStarts);
     }
 
-    return { issues, kanaMarks, lineStarts };
+    return {
+      issues,
+      kanaMarks,
+      lineStarts,
+      excludedLines: excludedLineNumbers(excluded)
+    };
   }
 
   /* ============================================================
@@ -710,6 +805,7 @@
 
   window.__aozoraCore = {
     analyzeText,
+    detectExcludedLines,
     decodeBytes,
     buildLineStarts,
     locateOffset,

@@ -19,6 +19,7 @@
     inputCard: $('inputCard'),
     dropzone: $('dropzone'),
     inputText: $('inputText'),
+    excludeBoilerplate: $('excludeBoilerplate'),
     encodingSelect: $('encodingSelect'),
     fileInput: $('fileInput'),
     pickFileBtn: $('pickFileBtn'),
@@ -53,6 +54,7 @@
     fileName: null,
     fileSize: 0,
     encodingMode: 'auto',
+    excludeBoilerplate: true,
     encoding: null,
     encodingLabel: '',
     replacements: 0,
@@ -62,6 +64,7 @@
     kanaMarks: [],
     lineStarts: [],
     checkedText: '',
+    checkedExcludeBoilerplate: true,
     filterSev: 'all',
     filterCat: 'all',
     selectedId: null,
@@ -599,11 +602,12 @@
     }
     clearInputError();
 
-    const result = analyzeText(text);
+    const result = analyzeText(text, { excludeBoilerplate: state.excludeBoilerplate });
     state.issues = result.issues;
     state.kanaMarks = result.kanaMarks;
     state.lineStarts = result.lineStarts;
     state.checkedText = text;
+    state.checkedExcludeBoilerplate = state.excludeBoilerplate;
     state.filterSev = 'all';
     state.filterCat = 'all';
     state.selectedId = null;
@@ -637,7 +641,10 @@
     updateButtons();
 
     if (!els.results.hidden) {
-      setStale(value !== state.checkedText);
+      setStale(
+        value !== state.checkedText ||
+        state.excludeBoilerplate !== state.checkedExcludeBoilerplate
+      );
       updateNav();
     }
   }
@@ -713,6 +720,17 @@
     const res = applyDecodedBytes();
     if (res) {
       showToast('文字コードを切り替えて再読み込みしました（' + res.label + '）', 3000);
+    }
+  }
+
+  function onExcludeBoilerplateChange() {
+    state.excludeBoilerplate = !!els.excludeBoilerplate.checked;
+    if (!els.results.hidden) {
+      setStale(
+        els.inputText.value !== state.checkedText ||
+        state.excludeBoilerplate !== state.checkedExcludeBoilerplate
+      );
+      updateNav();
     }
   }
 
@@ -865,6 +883,7 @@
     els.checkBtn.addEventListener('click', runCheck);
     els.clearBtn.addEventListener('click', clearAll);
     els.encodingSelect.addEventListener('change', onEncodingChange);
+    els.excludeBoilerplate.addEventListener('change', onExcludeBoilerplateChange);
 
     els.pickFileBtn.addEventListener('click', function () {
       els.fileInput.click();
@@ -945,6 +964,7 @@
   }
 
   function init() {
+    state.excludeBoilerplate = !!(els.excludeBoilerplate && els.excludeBoilerplate.checked);
     updateThemeButton();
     updateFileInfo();
     updateCounts();
