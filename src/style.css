@@ -341,12 +341,35 @@ a {
   line-height: 1.4;
   text-decoration-color: var(--line);
   text-underline-offset: 4px;
+  white-space: nowrap;
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
+/* Guide and feedback are the two links visitors should not miss:
+   solid high-contrast buttons with an icon and a gentle two-pulse ring on load. */
 .top-actions .guide-link,
 .top-actions .feedback-link {
+  gap: 7px;
+  padding: 9px 14px 9px 12px;
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
   text-decoration: none;
+  box-shadow: 0 5px 16px var(--shadow);
+  animation: top-action-attention 1.5s ease-out 0.45s 2;
+}
+
+.top-action-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
 }
 
 .guide-link-mark,
@@ -358,16 +381,34 @@ a {
 }
 
 .top-actions .back-link:hover,
-.top-actions .back-link:focus-visible,
-.top-actions .guide-link:hover,
-.top-actions .guide-link:focus-visible,
-.top-actions .feedback-link:hover,
-.top-actions .feedback-link:focus-visible {
+.top-actions .back-link:focus-visible {
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
   text-decoration: none;
   transform: translateY(-1px);
+}
+
+.top-actions .guide-link:hover,
+.top-actions .guide-link:focus-visible,
+.top-actions .feedback-link:hover,
+.top-actions .feedback-link:focus-visible {
+  border-color: var(--text);
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+@keyframes top-action-attention {
+  0% {
+    box-shadow: 0 5px 16px var(--shadow), 0 0 0 0 var(--pulse);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 5px 16px var(--shadow), 0 0 0 9px transparent;
+  }
 }
 
 /* ---------- Theme toggle (bottom-left, matching the reference site) ---------- */
@@ -1947,6 +1988,12 @@ kbd {
     font-size: 0.68rem;
   }
 
+  .top-actions .guide-link,
+  .top-actions .feedback-link {
+    gap: 5px;
+    padding: 8px 10px;
+  }
+
   .hero-kicker {
     font-size: 0.56rem;
     letter-spacing: 0.14em;
@@ -2075,6 +2122,12 @@ kbd {
   }
 }
 
+@media (max-width: 600px) {
+  .top-action-icon {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2083,5 +2136,10 @@ kbd {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
+  }
+
+  .top-actions .guide-link,
+  .top-actions .feedback-link {
+    animation: none;
   }
 }

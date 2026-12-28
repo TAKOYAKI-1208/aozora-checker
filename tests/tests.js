@@ -969,6 +969,30 @@
     return true;
   });
 
+  test('guide and feedback top actions are high-contrast filled buttons with an icon', function () {
+    const bar = document.querySelector('body > .top-actions');
+    const guide = bar.querySelector('a.guide-link');
+    const feedback = bar.querySelector('a.feedback-link');
+    const back = bar.querySelector('a.back-link');
+    const cs = (el) => getComputedStyle(el);
+    const colors = [guide, feedback].map((el) => [cs(el).backgroundColor, cs(el).color, cs(el).fontWeight]);
+    const backMuted = cs(back).backgroundColor !== colors[0][0];
+    const iconsHidden = window.innerWidth <= 600;
+    const icons = [guide, feedback].map((el) => {
+      const svg = el.querySelector('svg.top-action-icon');
+      if (!svg) return false;
+      return iconsHidden ? cs(svg).display === 'none' : cs(svg).display !== 'none';
+    });
+    const filled = colors.every((c) => c[0] === colors[0][0] && c[1] === colors[0][1] && Number(c[2]) >= 600);
+    const diffFromBg = colors[0][0] !== cs(document.body).backgroundColor;
+    if (!filled) return 'not filled/contrast: ' + JSON.stringify(colors);
+    if (!diffFromBg) return 'button background matches page background';
+    if (!backMuted) return 'back link is as loud as the key buttons';
+    if (!icons.every(Boolean)) return 'icons missing: ' + JSON.stringify(icons);
+    if (!(parseFloat(cs(guide).borderTopWidth) >= 1 && parseFloat(cs(feedback).borderTopWidth) >= 1)) return 'border missing';
+    return true;
+  });
+
   test('tool footer keeps a text link to the feedback page', function () {
     const link = document.querySelector('.site-footer a.footer-feedback');
     if (!link) return 'footer feedback link missing';
