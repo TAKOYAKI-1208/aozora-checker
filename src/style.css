@@ -325,7 +325,8 @@ a {
 }
 
 .top-actions .back-link,
-.top-actions .guide-link {
+.top-actions .guide-link,
+.top-actions .feedback-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -343,11 +344,13 @@ a {
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-.top-actions .guide-link {
+.top-actions .guide-link,
+.top-actions .feedback-link {
   text-decoration: none;
 }
 
-.guide-link-mark {
+.guide-link-mark,
+.feedback-link-mark {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   line-height: 1;
@@ -357,7 +360,9 @@ a {
 .top-actions .back-link:hover,
 .top-actions .back-link:focus-visible,
 .top-actions .guide-link:hover,
-.top-actions .guide-link:focus-visible {
+.top-actions .guide-link:focus-visible,
+.top-actions .feedback-link:hover,
+.top-actions .feedback-link:focus-visible {
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
@@ -1828,32 +1833,28 @@ kbd {
 .footer-feedback {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   margin-top: 6px;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.74rem;
-  font-weight: 500;
-  line-height: 1.4;
-  text-decoration: none;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .footer-feedback-arrow {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   line-height: 1;
   opacity: 0.8;
 }
 
 .footer-feedback:hover,
 .footer-feedback:focus-visible {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-  transform: translateY(-1px);
+  color: var(--text);
+  text-decoration-color: currentColor;
 }
 
 /* ---------- Toast ---------- */
@@ -1940,7 +1941,8 @@ kbd {
   }
 
   .top-actions .back-link,
-  .top-actions .guide-link {
+  .top-actions .guide-link,
+  .top-actions .feedback-link {
     padding: 8px;
     font-size: 0.68rem;
   }

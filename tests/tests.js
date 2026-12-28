@@ -946,6 +946,39 @@
     return true;
   });
 
+  test('feedback link sits between the guide link and the back link in the top-right actions', function () {
+    const bar = document.querySelector('body > .top-actions');
+    if (!bar) return 'top-actions missing';
+    const guide = bar.querySelector('a.guide-link');
+    const feedback = bar.querySelector('a.feedback-link');
+    const back = bar.querySelector('a.back-link');
+    if (!guide || !feedback || !back) return 'top-right links missing';
+    if (feedback.getAttribute('href') !== 'aozora-feedback.html') return 'href: ' + feedback.getAttribute('href');
+    if (feedback.getAttribute('target') !== '_blank') return 'target: ' + feedback.getAttribute('target');
+    const rel = (feedback.getAttribute('rel') || '').split(/\s+/);
+    if (rel.indexOf('noopener') === -1) return 'rel: ' + feedback.getAttribute('rel');
+    if (feedback.textContent.indexOf('フィードバック') === -1) return 'label: ' + feedback.textContent;
+    if (!(guide.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'feedback link is not after the guide link';
+    if (!(feedback.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING)) return 'feedback link is not before the back link';
+    const gr = guide.getBoundingClientRect();
+    const fr = feedback.getBoundingClientRect();
+    const br = back.getBoundingClientRect();
+    if (Math.abs(gr.top - fr.top) > 2 || Math.abs(fr.top - br.top) > 2) return 'links are not on the same row';
+    if (guide.right > feedback.left + 0.5) return 'feedback link overlaps the guide link';
+    if (feedback.right > back.left + 0.5) return 'feedback link overlaps the back link';
+    return true;
+  });
+
+  test('tool footer keeps a text link to the feedback page', function () {
+    const link = document.querySelector('.site-footer a.footer-feedback');
+    if (!link) return 'footer feedback link missing';
+    if (link.getAttribute('href') !== 'aozora-feedback.html') return 'href: ' + link.getAttribute('href');
+    if (link.getAttribute('target') !== '_blank') return 'target: ' + link.getAttribute('target');
+    const cs = getComputedStyle(link);
+    if (cs.borderTopWidth !== '0px' || cs.backgroundColor !== 'rgba(0, 0, 0, 0)') return 'footer feedback link is styled as a button: ' + cs.borderTopWidth + ' / ' + cs.backgroundColor;
+    return true;
+  });
+
   test('theme toggle follows darkModeEnabled changes from other tabs', function () {
     const root = document.documentElement;
     const toggle = document.getElementById('themeToggle');
