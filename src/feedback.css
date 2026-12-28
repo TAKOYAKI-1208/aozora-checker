@@ -1,0 +1,496 @@
+/* Feedback page additions. Loaded after guide.css so the tokens, bar, hero,
+   sections and footer stay identical to aozora-guide.html. */
+
+:root {
+  --field-bg: rgba(255, 255, 255, 0.34);
+  --field-bg-focus: rgba(255, 255, 255, 0.55);
+  --error-line: rgba(179, 71, 63, 0.42);
+  --toast-bg: #171717;
+  --toast-ink: #f5f3f0;
+}
+
+[data-theme="dark"] {
+  --field-bg: rgba(255, 255, 255, 0.065);
+  --field-bg-focus: rgba(255, 255, 255, 0.09);
+  --error-line: rgba(224, 138, 128, 0.45);
+  --toast-bg: #f2f2f0;
+  --toast-ink: #111315;
+}
+
+/* ---------- Form card ---------- */
+
+.fb-form {
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--text);
+  background: var(--surface);
+  padding: 0 18px 18px;
+}
+
+.fb-notice {
+  margin: 0 -18px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--code-bg);
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+
+.fb-notice strong {
+  margin-right: 6px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.fb-field {
+  min-width: 0;
+  margin: 0;
+  padding: 18px 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fb-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.fb-label-en {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.fb-req,
+.fb-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.fb-req {
+  border-color: var(--error-line);
+  background: var(--error-soft);
+  color: var(--error-ink);
+}
+
+.fb-req::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.fb-opt {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.fb-hint {
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.85;
+}
+
+/* Radio chips — same shape, border and checked colours as the tool's filter chips. */
+
+.fb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fb-chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fb-chip input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.fb-chip > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.fb-chip:hover input:not(:checked):not(:disabled) + span {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.fb-chip input:checked + span {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.fb-chip input:focus-visible + span {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.fb-chip input:disabled + span {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Textareas */
+
+.fb-textarea {
+  display: block;
+  width: 100%;
+  min-height: 118px;
+  resize: vertical;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  outline: 0;
+  background: var(--field-bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  line-height: 1.85;
+  scroll-margin-top: 100px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#feedbackMessage {
+  min-height: 148px;
+}
+
+.fb-textarea.is-mono {
+  font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, "Menlo", "Hiragino Kaku Gothic ProN", "Yu Gothic", monospace;
+  font-size: 0.8rem;
+  line-height: 1.75;
+  tab-size: 2;
+}
+
+.fb-textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.78;
+}
+
+.fb-textarea:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+.fb-textarea:focus {
+  border-color: var(--text);
+  background: var(--field-bg-focus);
+}
+
+.fb-textarea:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.fb-textarea[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+/* Errors */
+
+.fb-field-error,
+.fb-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--error-line);
+  border-left: 2px solid var(--error);
+  background: var(--error-soft);
+  color: var(--error-ink);
+  font-size: 0.76rem;
+  line-height: 1.75;
+}
+
+.fb-field-error {
+  scroll-margin-top: 100px;
+}
+
+.fb-err-kicker {
+  flex: none;
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* Actions */
+
+.fb-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding-top: 16px;
+}
+
+.fb-submit,
+.fb-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--text);
+  border-radius: 0;
+  font-family: var(--font-ui);
+  font-size: 0.77rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fb-submit {
+  min-width: 128px;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.fb-submit:hover:not(:disabled),
+.fb-submit:focus-visible:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.fb-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.fb-submit.is-loading {
+  background: transparent;
+  color: var(--text);
+  opacity: 0.82;
+  cursor: progress;
+  transform: none;
+}
+
+.fb-submit:disabled {
+  opacity: 0.55;
+  cursor: progress;
+  transform: none;
+}
+
+.fb-clear {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.fb-clear:hover:not(:disabled),
+.fb-clear:focus-visible:not(:disabled) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(-1px);
+}
+
+.fb-clear:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fb-spinner {
+  display: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: fb-spin 0.7s linear infinite;
+}
+
+.fb-submit.is-loading .fb-spinner {
+  display: inline-block;
+}
+
+@keyframes fb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fb-destination {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+}
+
+/* Success */
+
+.fb-success {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 14px 16px 15px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--ok);
+  background: var(--surface);
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+  outline: 0;
+  scroll-margin: 110px 0 96px;
+}
+
+.fb-success-kicker {
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.fb-success-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.fb-success-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+
+/* Toast (same behaviour as the tool page) */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  max-width: min(92vw, 480px);
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 600px) {
+  .feedback-page .guide-brand {
+    display: none;
+  }
+
+  .feedback-page .guide-bar-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .fb-form {
+    padding: 0 14px 16px;
+  }
+
+  .fb-notice {
+    margin: 0 -14px;
+    padding: 9px 14px;
+    font-size: 0.72rem;
+  }
+
+  .fb-destination {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 440px) {
+  .feedback-page .guide-action {
+    padding: 7px 8px;
+    font-size: 0.67rem;
+    gap: 5px;
+  }
+
+  .feedback-page .guide-action .arrow {
+    font-size: 0.6rem;
+  }
+
+  .fb-textarea {
+    font-size: 0.83rem;
+  }
+
+  .fb-textarea.is-mono {
+    font-size: 0.76rem;
+  }
+
+  .fb-submit,
+  .fb-clear {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .toast {
+    bottom: 84px;
+  }
+}

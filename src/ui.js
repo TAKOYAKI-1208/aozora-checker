@@ -955,6 +955,11 @@
     });
 
     els.themeToggle.addEventListener('click', toggleTheme);
+    window.addEventListener('storage', function (event) {
+      if (event.key !== 'darkModeEnabled') return;
+      els.html.dataset.theme = event.newValue === 'true' ? 'dark' : 'light';
+      updateThemeButton();
+    });
   }
 
   function init() {

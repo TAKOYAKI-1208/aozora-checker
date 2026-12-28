@@ -1852,6 +1852,37 @@ kbd {
   text-transform: uppercase;
 }
 
+.footer-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.footer-feedback-arrow {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.footer-feedback:hover,
+.footer-feedback:focus-visible {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(-1px);
+}
+
 /* ---------- Toast ---------- */
 
 .toast {
@@ -2250,6 +2281,7 @@ kbd {
   <footer class="site-footer">
     <span class="footer-en">LOCAL PROCESSING ONLY — NOTHING LEAVES THIS BROWSER</span>
     <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。</span>
+    <a class="footer-feedback" href="aozora-feedback.html" target="_blank" rel="noopener">誤検知の報告・ご意見はこちら<span class="footer-feedback-arrow" aria-hidden="true">↗</span></a>
   </footer>
 </div>
 
@@ -4044,6 +4076,11 @@ kbd {
     });
 
     els.themeToggle.addEventListener('click', toggleTheme);
+    window.addEventListener('storage', function (event) {
+      if (event.key !== 'darkModeEnabled') return;
+      els.html.dataset.theme = event.newValue === 'true' ? 'dark' : 'light';
+      updateThemeButton();
+    });
   }
 
   function init() {

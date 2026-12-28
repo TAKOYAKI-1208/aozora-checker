@@ -874,6 +874,10 @@
             <summary>入力した内容はどこかに送られる？</summary>
             <div class="faq-a"><p>送信されません。通信を禁止する設定（CSP の <code>connect-src 'none'</code>）で動いており、本文やチェック結果が保存されることもありません。ページを閉じると消えます。くわしくは <a href="#privacy">08 データとテーマ</a> を参照してください。</p></div>
           </details>
+          <details class="faq">
+            <summary>誤検知やバグを見つけた／要望を伝えたい</summary>
+            <div class="faq-a"><p>チェッカー本体は外部へ通信しない作りのため、ツール画面から直接は送信できません。専用の <a href="aozora-feedback.html">フィードバック窓口</a> から報告・要望を送れます。誤検知の場合は、該当する行をそのままフォームに貼り付けてください。</p></div>
+          </details>
         </div>
       </section>
 
@@ -903,6 +907,11 @@
             <h3>単一の HTML で完結</h3>
             <p>ビルド済みの HTML ファイル1つで動作します。インストールもアカウントも不要で、ファイルを保存すれば手元でも開けます。</p>
           </article>
+        </div>
+
+        <div class="note">
+          <span class="note-kicker">FEEDBACK</span>
+          <p>誤検知やバグの報告、ご要望は <a href="aozora-feedback.html">フィードバック窓口</a> から送れます。外部へ通信するのは専用ページから送信するときだけで、チェッカー本体とこのガイドは通信しません。</p>
         </div>
 
         <div class="g-block" id="theme">
@@ -940,6 +949,7 @@
     </div>
     <div class="guide-footer-actions">
       <a class="guide-action is-primary" href="__TOOL_HREF__" target="_blank" rel="noopener">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="guide-action" href="aozora-feedback.html">フィードバックを送る</a>
       <a class="guide-action" href="tools.html">ツール一覧へ戻る</a>
     </div>
   </div>

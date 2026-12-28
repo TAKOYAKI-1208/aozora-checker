@@ -946,6 +946,18 @@
     return true;
   });
 
+  test('theme toggle follows darkModeEnabled changes from other tabs', function () {
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'darkModeEnabled', newValue: 'true' }));
+    const darkOk = root.dataset.theme === 'dark' && toggle.getAttribute('aria-pressed') === 'true';
+    window.dispatchEvent(new StorageEvent('storage', { key: 'darkModeEnabled', newValue: 'false' }));
+    const lightOk = root.dataset.theme === 'light' && toggle.getAttribute('aria-pressed') === 'false';
+    window.dispatchEvent(new StorageEvent('storage', { key: 'otherKey', newValue: 'true' }));
+    const ignoreOk = root.dataset.theme === 'light';
+    return darkOk && lightOk && ignoreOk ? true : JSON.stringify({ darkOk, lightOk, ignoreOk, theme: root.dataset.theme });
+  });
+
   test('embedded tables classify representative code points', function () {
     return core.isJisAllowed(0x6f22) && core.isJisAllowed(0x301c) && core.isJisAllowed(0xff5e) &&
       core.isJisAllowed(0x3000) && !core.isJisAllowed(0x2460) && !core.isJisAllowed(0x9ad9) && !core.isJisAllowed(0x1f600);

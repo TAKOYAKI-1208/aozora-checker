@@ -114,6 +114,11 @@ def main() -> int:
           and all(a.get("target") == "_blank" and "noopener" in (a.get("rel") or "").split() for a in tool_links),
           tool_links)
     check("the tools list link is present", any(href == "tools.html" for href in parser.links))
+    check("feedback links sit in the footer, FAQ and 08 DATA & THEME",
+          'href="aozora-feedback.html"' in html
+          and re.search(r'<div class="guide-footer-actions">.*?href="aozora-feedback\.html"', html, re.S) is not None
+          and re.search(r'<section class="g-section" id="faq">.*?href="aozora-feedback\.html"', html, re.S) is not None
+          and re.search(r'<section class="g-section" id="privacy">.*?href="aozora-feedback\.html"', html, re.S) is not None)
 
     required_text = [
         "凡例・奥付を除外する", "問題の種類", "警告レベル", "本文ハイライト", "問題一覧",

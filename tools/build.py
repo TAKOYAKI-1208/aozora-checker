@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the single-file Aozora Checker (index.html) and its usage guide (aozora-guide.html).
+"""Build the single-file Aozora Checker (index.html), its usage guide (aozora-guide.html)
+and the feedback page (aozora-feedback.html).
 
 Usage (from the repository root):
     python tools/build.py
@@ -36,6 +37,10 @@ GUIDE_PLACEHOLDERS = (
     "/*__SCRIPT__*/",
     "__TOOL_HREF__",
 )
+
+# The feedback page combines its own form script with the guide's theme/cursor/TOC script.
+# feedback.js comes first so the Google Forms CONFIG object sits at the top of the built script.
+FEEDBACK_PLACEHOLDERS = GUIDE_PLACEHOLDERS
 
 
 def embed_fonts(css: str) -> str:
@@ -96,8 +101,39 @@ def build_guide(tool_href: str) -> str:
     return html
 
 
+def build_feedback(tool_href: str) -> str:
+    tpl = (SRC / "feedback.html").read_text(encoding="utf-8")
+    guide_css = (SRC / "guide.css").read_text(encoding="utf-8")
+    feedback_css = (SRC / "feedback.css").read_text(encoding="utf-8")
+    style = embed_fonts(guide_css.rstrip() + "\n\n" + feedback_css.lstrip())
+
+    feedback_js = (SRC / "feedback.js").read_text(encoding="utf-8").strip()
+    guide_js = (SRC / "guide.js").read_text(encoding="utf-8").strip()
+    script = feedback_js + "\n\n" + guide_js
+
+    if "</script" in script.lower():
+        raise SystemExit("error: feedback script contains a closing </script tag")
+    if "</style" in style.lower():
+        raise SystemExit("error: feedback style contains a closing </style tag")
+
+    for ph in (*FONT_FILES.keys(), "/*__STYLE__*/", "/*__SCRIPT__*/"):
+        if ph in style or ph in script:
+            raise SystemExit(f"error: unresolved placeholder {ph}")
+
+    html = (
+        tpl.replace("/*__STYLE__*/", style.strip())
+        .replace("/*__SCRIPT__*/", script.strip())
+        .replace("__TOOL_HREF__", tool_href)
+    )
+
+    for ph in FEEDBACK_PLACEHOLDERS:
+        if ph in html:
+            raise SystemExit(f"error: unresolved placeholder {ph}")
+    return html
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build the Aozora Checker and its usage guide.")
+    parser = argparse.ArgumentParser(description="Build the Aozora Checker, its usage guide and feedback page.")
     parser.add_argument(
         "--tool-href",
         default="index.html",
@@ -110,7 +146,11 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not (SRC / "template.html").is_file() or not (SRC / "guide.html").is_file():
+    if (
+        not (SRC / "template.html").is_file()
+        or not (SRC / "guide.html").is_file()
+        or not (SRC / "feedback.html").is_file()
+    ):
         print(
             "error: run this script from the repository root: python tools/build.py",
             file=sys.stderr,
@@ -129,6 +169,11 @@ def main() -> int:
     guide_path = out_dir / "aozora-guide.html"
     guide_path.write_text(guide_html, encoding="utf-8", newline="\n")
     print(f"written {guide_path.resolve()} ({len(guide_html)} chars)")
+
+    feedback_html = build_feedback(args.tool_href)
+    feedback_path = out_dir / "aozora-feedback.html"
+    feedback_path.write_text(feedback_html, encoding="utf-8", newline="\n")
+    print(f"written {feedback_path.resolve()} ({len(feedback_html)} chars)")
     return 0
 
 
