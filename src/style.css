@@ -560,7 +560,7 @@ a {
   width: min(1120px, calc(100% - 48px));
   margin: 0 auto;
   padding: 0 0 92px;
-  animation: center-reveal 0.6s var(--ease-out-expo) backwards;
+  animation: center-reveal 0.8s var(--ease-out-expo) backwards;
 }
 
 .hero {
