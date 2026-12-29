@@ -75,7 +75,7 @@
             <span class="option-text">凡例・奥付を除外する</span>
           </label>
           <div class="encoding-control">
-            <label for="encodingSelect"><span class="label-en">ENCODING</span>文字コード</label>
+            <label for="encodingSelect">文字コード</label>
             <div class="select-wrap">
               <select id="encodingSelect" disabled title="ファイルを読み込むと選択できます">
                 <option value="auto">自動判別</option>
@@ -129,13 +129,13 @@
 
       <div class="stale-banner" id="staleBanner" hidden>
         <span class="msg-kicker">STALE</span>
-        <span>入力が変更されました。最新の内容でもう一度チェックしてください。</span>
+        <span>入力が変更されました。もう一度チェックしてください。</span>
       </div>
 
       <div id="resultsBody">
         <div class="detect-filters result-filters" aria-label="検出結果の絞り込み">
           <div class="filter-group" role="group" aria-labelledby="detectCatLabel">
-            <span class="filter-label" id="detectCatLabel"><span class="label-en">TYPE</span>問題の種類</span>
+            <span class="filter-label" id="detectCatLabel">問題の種類</span>
             <div class="chip-row" id="detectCategories">
               <label class="filter-chip"><input type="checkbox" value="ruby" checked><span>ルビ<span class="chip-count" data-count-category="ruby">0</span></span></label>
               <label class="filter-chip"><input type="checkbox" value="note" checked><span>注記<span class="chip-count" data-count-category="note">0</span></span></label>
@@ -145,7 +145,7 @@
             </div>
           </div>
           <div class="filter-group" role="group" aria-labelledby="detectSevLabel">
-            <span class="filter-label" id="detectSevLabel"><span class="label-en">LEVEL</span>警告レベル</span>
+            <span class="filter-label" id="detectSevLabel">警告レベル</span>
             <div class="chip-row" id="detectSeverities">
               <label class="filter-chip"><input type="checkbox" value="error" checked><span>エラー<span class="chip-count" data-count-severity="error">0</span></span></label>
               <label class="filter-chip"><input type="checkbox" value="warning" checked><span>注意<span class="chip-count" data-count-severity="warning">0</span></span></label>
@@ -196,7 +196,6 @@
   </main>
 
   <footer class="site-footer">
-    <span class="footer-en">LOCAL PROCESSING ONLY — NOTHING LEAVES THIS BROWSER</span>
     <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。</span>
     <a class="footer-feedback" href="aozora-feedback.html" target="_blank" rel="noopener">誤検知の報告・ご意見はこちら<span class="footer-feedback-arrow" aria-hidden="true">↗</span></a>
   </footer>

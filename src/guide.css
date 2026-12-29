@@ -132,6 +132,30 @@ body {
   color: var(--bg);
 }
 
+h1,
+h2,
+h3,
+h4,
+.hero-sub,
+.hero-lead,
+.g-lead,
+.g-block > p,
+.step-card p,
+.def-row dt,
+.note p,
+.toc-note p,
+.faq summary,
+.faq-a p,
+.info-card p,
+.cat-desc,
+.cat-note,
+.um-caption,
+.issue-caption,
+.level-card p,
+.footer-jp {
+  text-wrap: balance;
+}
+
 a {
   color: inherit;
 }
@@ -804,15 +828,6 @@ button {
   line-height: 1.5;
 }
 
-.h-en {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .g-block > p {
   margin: 0 0 12px;
   color: var(--muted);
@@ -1011,25 +1026,17 @@ kbd {
 
 .step-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: baseline;
+  gap: 5px;
 }
 
-.step-no {
+.step-no,
+.step-tag {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-}
-
-.step-tag {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
 }
 
 .step-card h3 {
@@ -1197,14 +1204,6 @@ kbd {
   white-space: nowrap;
 }
 
-.um-enc em {
-  font-family: var(--font-mono);
-  font-size: 0.43rem;
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-}
-
 .um-select {
   display: inline-flex;
   align-items: center;
@@ -1317,15 +1316,6 @@ kbd {
   color: var(--muted);
   font-size: 0.49rem;
   white-space: nowrap;
-}
-
-.um-flabel em {
-  margin-right: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.43rem;
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: 0.08em;
 }
 
 .um-chip {
@@ -1896,15 +1886,6 @@ kbd {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-}
-
-.cat-en {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .cat-meta {

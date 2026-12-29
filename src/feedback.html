@@ -64,15 +64,15 @@
     <p class="hero-kicker">AOZORA BUNKO — TEXT CHECKER / FEEDBACK</p>
     <h1 id="feedbackTitle">FEEDBACK</h1>
     <p class="hero-sub">青空文庫テキストチェッカー フィードバック窓口</p>
-    <p class="hero-lead">誤検知やバグの報告、こんな機能がほしいという要望、使ってみた感想などをお送りください。いただいた内容は今後の改善に役立てます。チェッカー本体は外部へ通信しません。このページから送信するときだけ、Google フォームへ内容が送られます。</p>
+    <p class="hero-lead">誤検知・バグ報告、機能要望、感想を Google フォームで受け付けます。送信するのはこのページだけで、チェッカー本体は通信しません。</p>
     <div class="hero-actions">
       <a class="hero-btn is-primary" href="#form">フォームへ進む</a>
       <a class="hero-btn" href="__TOOL_HREF__" target="_blank" rel="noopener">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>
     </div>
     <p class="hero-meta">
-      <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>GOOGLE FORMS — このページからの送信時のみ外部へ通信します</span>
+      <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>GOOGLE FORMS — 送信時のみ外部通信</span>
       <span class="meta-sep" aria-hidden="true">/</span>
-      <span class="meta-part">CHECKER BODY — チェッカー本体は通信しません</span>
+      <span class="meta-part">CHECKER BODY — 通信しない</span>
     </p>
   </section>
 
@@ -86,7 +86,7 @@
         </nav>
         <div class="toc-note">
           <p class="toc-note-kicker">TIP</p>
-          <p>誤検知の行は、チェッカーの本文からそのままコピーして貼り付けると伝わりやすくなります。</p>
+          <p>誤検知の行は、チェッカーの本文からそのままコピーして貼ると正確に伝わります。</p>
         </div>
       </div>
     </aside>
@@ -100,15 +100,15 @@
         <div class="g-head">
           <p class="g-kicker">01 — FORM</p>
           <h2 id="formTitle">フィードバックを送る</h2>
-          <p class="g-lead">3つの項目を入力して「送信する」を押してください。必須は「種別」と「内容・メッセージ」の2つです。送信はバックグラウンドで行われ、このページから移動しません。</p>
+          <p class="g-lead">必須は「種別」と「内容・メッセージ」の2つ。送信はバックグラウンドで行われ、ページは切り替わりません。</p>
         </div>
 
         <form class="fb-form" id="feedbackForm" novalidate autocomplete="off" aria-labelledby="formTitle">
           <p class="fb-notice"><strong>NOTICE</strong>※このページからの送信時のみ外部へ通信します（チェッカー本体は通信しません）</p>
 
           <div class="fb-field" id="kindField" role="group" aria-labelledby="kindLabel" aria-describedby="kindHint">
-            <p class="fb-label" id="kindLabel">種別 <span class="fb-label-en">TYPE</span> <span class="fb-req">必須</span></p>
-            <p class="fb-hint" id="kindHint">いちばん近いものを1つ選んでください。初期値は「誤検知・バグ報告」です。</p>
+            <p class="fb-label" id="kindLabel">種別 <span class="fb-req">必須</span></p>
+            <p class="fb-hint" id="kindHint">いちばん近いものを1つ。初期値は「誤検知・バグ報告」です。</p>
             <div class="fb-chips">
               <label class="fb-chip"><input type="radio" name="kind" value="誤検知・バグ報告" checked required><span>誤検知・バグ報告</span></label>
               <label class="fb-chip"><input type="radio" name="kind" value="機能要望"><span>機能要望</span></label>
@@ -118,14 +118,14 @@
           </div>
 
           <div class="fb-field">
-            <label class="fb-label" for="feedbackContext">該当テキスト・再現状況 <span class="fb-label-en">CONTEXT</span> <span class="fb-opt">任意</span></label>
-            <p class="fb-hint" id="contextHint">誤検知した行をそのまま貼り付けてください（等幅フォントで表示されます）。チェックした操作やお使いのブラウザなどもここに書けます。</p>
+            <label class="fb-label" for="feedbackContext">該当テキスト・再現状況 <span class="fb-opt">任意</span></label>
+            <p class="fb-hint" id="contextHint">誤検知した行をそのまま貼り付けます（等幅フォント表示）。操作手順やブラウザなどもここに書けます。</p>
             <textarea class="fb-textarea is-mono" id="feedbackContext" name="context" rows="6" spellcheck="false" autocomplete="off" aria-describedby="contextHint" placeholder="例：名前はまだ無い。べッドの上で（該当する行をそのまま貼り付け）"></textarea>
           </div>
 
           <div class="fb-field">
-            <label class="fb-label" for="feedbackMessage">内容・メッセージ <span class="fb-label-en">MESSAGE</span> <span class="fb-req">必須</span></label>
-            <p class="fb-hint" id="messageHint">どのような問題か、どう動いてほしいかなどを書いてください。</p>
+            <label class="fb-label" for="feedbackMessage">内容・メッセージ <span class="fb-req">必須</span></label>
+            <p class="fb-hint" id="messageHint">問題の内容や、どう動いてほしいかを書いてください。</p>
             <textarea class="fb-textarea" id="feedbackMessage" name="message" rows="7" required aria-describedby="messageHint" placeholder="例：この行は正しいルビなのに「ルビの対象がありません」と表示されます。"></textarea>
             <p class="fb-field-error" id="fbMessageError" role="alert" hidden><span class="fb-err-kicker">ERROR</span><span>内容・メッセージを入力してください。</span></p>
           </div>
@@ -141,13 +141,13 @@
 
           <div class="fb-error" id="feedbackError" role="alert" hidden>
             <span class="fb-err-kicker">ERROR</span>
-            <span id="feedbackErrorText">送信できませんでした。通信環境を確認して、もう一度お試しください。</span>
+            <span id="feedbackErrorText">送信できませんでした。通信環境を確認して再試行してください。</span>
           </div>
 
           <div class="fb-success" id="feedbackSuccess" role="status" tabindex="-1" hidden>
             <span class="fb-success-kicker">SENT — THANK YOU</span>
             <p class="fb-success-title">送信が完了しました。ご協力ありがとうございます</p>
-            <p class="fb-success-desc">いただいた内容を確認して、今後の改善に役立てます。続けて別の内容を送ることもできます。</p>
+            <p class="fb-success-desc">今後の改善に使います。続けて別の内容も送れます。</p>
           </div>
         </form>
       </section>
@@ -159,29 +159,29 @@
         <div class="g-head">
           <p class="g-kicker">02 — SEND &amp; DATA</p>
           <h2>送信について</h2>
-          <p class="g-lead">このページはフィードバックの送信専用です。送られる内容と、通信する範囲をまとめました。</p>
+          <p class="g-lead">送信内容と通信範囲をまとめています。</p>
         </div>
 
         <div class="info-grid">
           <article class="info-card">
             <p class="info-kicker">GOOGLE FORMS</p>
             <h3>送信先は Google フォーム</h3>
-            <p>「送信する」を押すと、入力した3項目を Google フォームの送信エンドポイントへ送ります。送信はバックグラウンドで行われ、Google フォームの画面へは切り替わりません。</p>
+            <p>「送信する」で入力した3項目を Google フォームへ送信します。送信はバックグラウンドで行われ、画面は切り替わりません。</p>
           </article>
           <article class="info-card">
             <p class="info-kicker">CHECKER BODY</p>
             <h3>チェッカー本体は通信しません</h3>
-            <p>チェッカー本体と使い方ガイドは <code>connect-src 'none'</code> で外部への通信を禁止しています。Google フォームへの送信を許可しているのは、このフィードバックページだけです。</p>
+            <p>チェッカー本体と使い方ガイドは <code>connect-src 'none'</code> で通信を禁止しています。外部へ送信できるのはこのページだけです。</p>
           </article>
           <article class="info-card">
             <p class="info-kicker">NO SAVE</p>
             <h3>このページに保存されるもの</h3>
-            <p>入力内容はこのページに保存されません。送信が完了するとフォームはリセットされます。ブラウザに保存されるのは、ツールと共通のテーマ設定（<code>darkModeEnabled</code>）だけです。</p>
+            <p>入力内容は保存されません。送信完了でフォームはリセットされます。ブラウザに残るのはツールと共通のテーマ設定（<code>darkModeEnabled</code>）だけです。</p>
           </article>
         </div>
 
         <div class="g-block" id="sent-items">
-          <h3><span class="h-en">ITEMS</span>送信される内容</h3>
+          <h3>送信される内容</h3>
           <dl class="def-list">
             <div class="def-row">
               <dt>種別（必須）</dt>
@@ -200,7 +200,7 @@
 
         <div class="note">
           <span class="note-kicker">POINT</span>
-          <p><strong>※このページからの送信時のみ外部へ通信します（チェッカー本体は通信しません）。</strong>チェッカーで入力した本文が、このページを通じて自動で送られることはありません。報告したい行だけをコピーして「該当テキスト・再現状況」に貼り付けてください。</p>
+          <p><strong>※このページからの送信時のみ外部へ通信します（チェッカー本体は通信しません）。</strong>本文が自動で送られることはありません。報告する行だけをコピーして「該当テキスト・再現状況」に貼り付けてください。</p>
         </div>
       </section>
 
@@ -212,7 +212,7 @@
   <div class="guide-footer-inner">
     <div>
       <p class="footer-en">AOZORA BUNKO — TEXT CHECKER / FEEDBACK</p>
-      <p class="footer-jp">いただいた内容は、ツールの改善のためにだけ使います。</p>
+      <p class="footer-jp">送信内容はツールの改善にだけ使います。</p>
     </div>
     <div class="guide-footer-actions">
       <a class="guide-action is-primary" href="__TOOL_HREF__" target="_blank" rel="noopener">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>

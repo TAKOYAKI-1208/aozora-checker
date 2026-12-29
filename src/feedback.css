@@ -66,14 +66,6 @@
   line-height: 1.5;
 }
 
-.fb-label-en {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-}
-
 .fb-req,
 .fb-opt {
   display: inline-flex;
@@ -113,6 +105,14 @@
   color: var(--muted);
   font-size: 0.76rem;
   line-height: 1.85;
+}
+
+.fb-label,
+.fb-hint,
+.fb-notice,
+.fb-success-desc,
+.fb-success-title {
+  text-wrap: balance;
 }
 
 /* Radio chips — same shape, border and checked colours as the tool's filter chips. */

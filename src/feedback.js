@@ -22,8 +22,8 @@
     DEFAULT_TYPE: '誤検知・バグ報告',
     TIMEOUT_MS: 15000,
     SUCCESS_MESSAGE: '送信が完了しました。ご協力ありがとうございます',
-    ERROR_MESSAGE: '送信できませんでした。通信環境を確認して、もう一度お試しください。',
-    TIMEOUT_MESSAGE: '送信に時間がかかっています。通信環境を確認して、もう一度お試しください。'
+    ERROR_MESSAGE: '送信できませんでした。通信環境を確認して再試行してください。',
+    TIMEOUT_MESSAGE: '送信に時間がかかっています。通信環境を確認して再試行してください。'
   };
 
   var form = document.getElementById('feedbackForm');

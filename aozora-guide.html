@@ -159,6 +159,30 @@ body {
   color: var(--bg);
 }
 
+h1,
+h2,
+h3,
+h4,
+.hero-sub,
+.hero-lead,
+.g-lead,
+.g-block > p,
+.step-card p,
+.def-row dt,
+.note p,
+.toc-note p,
+.faq summary,
+.faq-a p,
+.info-card p,
+.cat-desc,
+.cat-note,
+.um-caption,
+.issue-caption,
+.level-card p,
+.footer-jp {
+  text-wrap: balance;
+}
+
 a {
   color: inherit;
 }
@@ -831,15 +855,6 @@ button {
   line-height: 1.5;
 }
 
-.h-en {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .g-block > p {
   margin: 0 0 12px;
   color: var(--muted);
@@ -1038,25 +1053,17 @@ kbd {
 
 .step-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: baseline;
+  gap: 5px;
 }
 
-.step-no {
+.step-no,
+.step-tag {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-}
-
-.step-tag {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
 }
 
 .step-card h3 {
@@ -1224,14 +1231,6 @@ kbd {
   white-space: nowrap;
 }
 
-.um-enc em {
-  font-family: var(--font-mono);
-  font-size: 0.43rem;
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-}
-
 .um-select {
   display: inline-flex;
   align-items: center;
@@ -1344,15 +1343,6 @@ kbd {
   color: var(--muted);
   font-size: 0.49rem;
   white-space: nowrap;
-}
-
-.um-flabel em {
-  margin-right: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.43rem;
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: 0.08em;
 }
 
 .um-chip {
@@ -1923,15 +1913,6 @@ kbd {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-}
-
-.cat-en {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .cat-meta {
@@ -2548,15 +2529,15 @@ kbd {
     <p class="hero-kicker">AOZORA BUNKO — TEXT CHECKER / USER GUIDE</p>
     <h1 id="guideTitle">GUIDE</h1>
     <p class="hero-sub">青空文庫テキストチェッカーの使い方</p>
-    <p class="hero-lead">画面のどこに何があるか、何をチェックしてくれるのか、結果をどう読めばいいのか。項目とカテゴリに沿ってまとめました。このページは別タブで開いたまま、ツールと行き来できます。</p>
+    <p class="hero-lead">画面の見方、チェック項目、結果の読み方をまとめています。別タブで開いたままツールと行き来できます。</p>
     <div class="hero-actions">
       <a class="hero-btn is-primary" href="index.html" target="_blank" rel="noopener">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>
       <a class="hero-btn" href="#screen">画面の見方から読む</a>
     </div>
     <p class="hero-meta">
-      <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>LOCAL ONLY — 入力内容は外部に送信されません</span>
+      <span class="meta-part"><span class="local-dot" aria-hidden="true"></span>LOCAL ONLY — 外部送信なし</span>
       <span class="meta-sep" aria-hidden="true">/</span>
-      <span class="meta-part">NEW TAB — ガイドは別タブで開けます</span>
+      <span class="meta-part">NEW TAB — 別タブで開けます</span>
     </p>
   </section>
 
@@ -2576,7 +2557,7 @@ kbd {
         </nav>
         <div class="toc-note">
           <p class="toc-note-kicker">TIP</p>
-          <p>ツールとこのガイドは別々のタブで開けます。行き来しながら確認できます。</p>
+          <p>ツールとこのガイドは別タブで並べて開けます。</p>
         </div>
       </div>
     </aside>
@@ -2590,22 +2571,22 @@ kbd {
         <div class="g-head">
           <p class="g-kicker">01 — START</p>
           <h2>はじめに：3ステップで使う</h2>
-          <p class="g-lead">テキストを貼り付けるか <code>.txt</code> ファイルを読み込んで、「チェック実行」を押すだけ。検査はすべてブラウザの中で行われます。</p>
+          <p class="g-lead">テキストを貼り付けるか <code>.txt</code> ファイルを読み込み、「チェック実行」を押します。検査はブラウザ内だけで完結します。</p>
         </div>
 
         <div class="steps">
           <article class="step-card">
-            <div class="step-top"><span class="step-no">STEP 01</span><span class="step-tag">LOAD</span></div>
+            <div class="step-top"><span class="step-no">01 —</span><span class="step-tag">LOAD</span></div>
             <h3>読み込む</h3>
             <p>テキストを貼り付けるか、<code>.txt</code> ファイルをドラッグ＆ドロップ／<span class="ui">ファイルを選択</span>から選びます。文字コードは自動で判別されます。</p>
           </article>
           <article class="step-card">
-            <div class="step-top"><span class="step-no">STEP 02</span><span class="step-tag">CHECK</span></div>
+            <div class="step-top"><span class="step-no">02 —</span><span class="step-tag">CHECK</span></div>
             <h3>チェックする</h3>
             <p><span class="ui">チェック実行</span>を押します（テキスト欄では <kbd>Ctrl</kbd> + <kbd>Enter</kbd>）。ルビ・注記・かな混在・半角文字・JIS X 0208外の5カテゴリを一括で調べます。</p>
           </article>
           <article class="step-card">
-            <div class="step-top"><span class="step-no">STEP 03</span><span class="step-tag">REVIEW</span></div>
+            <div class="step-top"><span class="step-no">03 —</span><span class="step-tag">REVIEW</span></div>
             <h3>確認する</h3>
             <p>チップで絞り込み、問題一覧をクリックすると本文の該当箇所へジャンプ。<span class="ui">前へ</span>／<span class="ui">次へ</span>で順番に確認できます。</p>
           </article>
@@ -2613,7 +2594,7 @@ kbd {
 
         <div class="note">
           <span class="note-kicker">POINT</span>
-          <p><strong>入力内容は外部に送信されません。</strong>通信を行わない設定（CSP の <code>connect-src 'none'</code>）で動いており、オフラインでも使えます。くわしくは <a href="#privacy">08 データとテーマ</a> を参照してください。</p>
+          <p><strong>入力内容は外部に送信されません。</strong>CSP の <code>connect-src 'none'</code> で通信を禁止しており、オフラインでも動きます。詳しくは <a href="#privacy">08 データとテーマ</a>。</p>
         </div>
       </section>
 
@@ -2624,7 +2605,7 @@ kbd {
         <div class="g-head">
           <p class="g-kicker">02 — SCREEN</p>
           <h2>画面の見方</h2>
-          <p class="g-lead">上から「入力（01 — INPUT）」「結果（02 — RESULT）」の順に並んでいます。結果エリアはチェックを実行するまで表示されません。</p>
+          <p class="g-lead">上から「入力」「結果」の順に並びます。結果エリアはチェックを実行するまで表示されません。</p>
         </div>
 
         <figure class="ui-map" aria-hidden="true">
@@ -2647,7 +2628,7 @@ kbd {
               </div>
               <div class="um-options">
                 <span class="um-opt-check"><span class="um-checkbox">✓</span>凡例・奥付を除外する</span>
-                <span class="um-enc"><em>ENCODING</em>文字コード<span class="um-select">自動判別<i>▾</i></span></span>
+                <span class="um-enc">文字コード<span class="um-select">自動判別<i>▾</i></span></span>
               </div>
             </div>
             <div class="um-textarea">青空文庫形式のテキストをここに貼り付けるか、.txt ファイルをドラッグ＆ドロップ</div>
@@ -2672,7 +2653,7 @@ kbd {
             </div>
             <div class="um-filters">
               <div class="um-filter">
-                <span class="um-flabel"><em>TYPE</em>問題の種類</span>
+                <span class="um-flabel">問題の種類</span>
                 <span class="um-chip">ルビ <em>2</em></span>
                 <span class="um-chip">注記 <em>1</em></span>
                 <span class="um-chip">かな混在 <em>2</em></span>
@@ -2680,7 +2661,7 @@ kbd {
                 <span class="um-chip">JIS X 0208外 <em>0</em></span>
               </div>
               <div class="um-filter">
-                <span class="um-flabel"><em>LEVEL</em>警告レベル</span>
+                <span class="um-flabel">警告レベル</span>
                 <span class="um-chip">エラー <em>2</em></span>
                 <span class="um-chip">注意 <em>4</em></span>
                 <span class="um-chip">情報 <em>0</em></span>
@@ -2739,7 +2720,7 @@ kbd {
 
         <ul class="map-list">
           <li><span class="map-no">01</span><div><strong>右上の操作</strong><p><span class="ui">使い方</span>はこのページを別タブで開くボタン。<span class="ui">ツール一覧へ戻る</span>でツール一覧ページへ移動します。</p></div></li>
-          <li><span class="map-no">02</span><div><strong>入力エリア（01 — INPUT）</strong><p>テキスト、凡例・奥付の除外、文字コード、ファイル読み込み、実行ボタン。<a href="#input">03 入力エリア</a>で詳しく説明します。</p></div></li>
+          <li><span class="map-no">02</span><div><strong>入力エリア</strong><p>テキスト、凡例・奥付の除外、文字コード、ファイル読み込み、実行ボタン。<a href="#input">03 入力エリア</a>へ。</p></div></li>
           <li><span class="map-no">03</span><div><strong>結果ヘッダー</strong><p>検出件数とステータス（緑／黄／赤のドット）。<a href="#status">04 結果エリア</a>で説明します。</p></div></li>
           <li><span class="map-no">04</span><div><strong>絞り込みチップ</strong><p>「問題の種類」5つと「警告レベル」3つ。チップの中の数字は全件チェック時の合計です。<a href="#filters">絞り込みチップ</a>へ。</p></div></li>
           <li><span class="map-no">05</span><div><strong>本文ハイライト</strong><p>行番号付きの本文。問題箇所が色で塗られ、「へ・べ・ぺ／ヘ・ベ・ペ」に見分けの下線が付きます。<a href="#highlight">本文ハイライト</a>へ。</p></div></li>
@@ -2755,7 +2736,7 @@ kbd {
       <section class="g-section" id="input">
         <div class="g-head">
           <p class="g-kicker">03 — INPUT</p>
-          <h2>入力エリアの見方（01 — INPUT）</h2>
+          <h2>入力エリアの見方</h2>
           <p class="g-lead">テキストを用意してからチェックを実行するまでの、各項目の役割をまとめています。</p>
         </div>
 
@@ -2780,7 +2761,7 @@ kbd {
             </dd>
           </div>
           <div class="def-row">
-            <dt>文字コード<span class="cat-chipname">（ENCODING）</span></dt>
+            <dt>文字コード</dt>
             <dd>
               <p><span class="ui">自動判別</span>／<span class="ui">UTF-8</span>／<span class="ui">Shift_JIS</span> から選びます。切り替えられるのは<strong>ファイルを読み込んだ直後だけ</strong>です。テキストを編集すると「編集済み」になり、切り替えられなくなります。</p>
               <p>切り替えるとファイルをその文字コードで読み込み直し、チェック結果は非表示になります。</p>
@@ -2824,7 +2805,7 @@ kbd {
 
         <div class="note">
           <span class="note-kicker">TIP</span>
-          <p>文字化けが疑わしいときは、<strong>編集せずに</strong>「文字コード」を切り替えてください。一度テキストを編集すると切り替えられなくなるので、その場合はファイルをもう一度読み込みます。</p>
+          <p>文字化けが疑わしいときは、<strong>編集せずに</strong>文字コードを切り替えます。編集後は切り替えられないため、ファイルを読み込み直します。</p>
         </div>
       </section>
 
@@ -2834,12 +2815,12 @@ kbd {
       <section class="g-section" id="result">
         <div class="g-head">
           <p class="g-kicker">04 — RESULT</p>
-          <h2>結果エリアの見方（02 — RESULT）</h2>
-          <p class="g-lead">チェック結果は「ステータス → 絞り込みチップ → 本文ハイライトと問題一覧」の順に並んでいます。どこに何が表示されるかを、表示場所ごとにまとめました。</p>
+          <h2>結果エリアの見方</h2>
+          <p class="g-lead">チェック結果は「ステータス → 絞り込みチップ → 本文ハイライトと問題一覧」の順。表示場所ごとにまとめています。</p>
         </div>
 
         <div class="g-block" id="status">
-          <h3><span class="h-en">STATUS</span>ステータスと STALE</h3>
+          <h3>ステータスと STALE</h3>
           <dl class="def-list">
             <div class="def-row">
               <dt>ステータス（右上のドット）</dt>
@@ -2864,16 +2845,16 @@ kbd {
         </div>
 
         <div class="g-block" id="filters">
-          <h3><span class="h-en">FILTER</span>絞り込みチップ（TYPE / LEVEL）</h3>
-          <p>結果エリアの上の帯に、<strong>問題の種類（TYPE）</strong>と<strong>警告レベル（LEVEL）</strong>のチップが並びます。チェックを外す（OFFにする）と、その条件に当てはまる問題だけが非表示になります。</p>
+          <h3>絞り込みチップ</h3>
+          <p>結果エリアの上の帯に、<strong>問題の種類</strong>と<strong>警告レベル</strong>のチップが並びます。チェックを外す（OFF）と、その条件の問題だけが非表示になります。</p>
           <dl class="def-list">
             <div class="def-row">
-              <dt>問題の種類（TYPE）</dt>
-              <dd>ルビ／注記／かな混在／半角文字／JIS X 0208外 の5つ。カテゴリの内容は <a href="#categories">05 チェック項目</a> を参照してください。</dd>
+              <dt>問題の種類</dt>
+              <dd>ルビ／注記／かな混在／半角文字／JIS X 0208外 の5つ。内容は <a href="#categories">05 チェック項目</a> を参照。</dd>
             </div>
             <div class="def-row">
-              <dt>警告レベル（LEVEL）</dt>
-              <dd>エラー／注意／情報 の3つ。意味は下の <a href="#levels">警告レベルの見方</a> を参照してください。</dd>
+              <dt>警告レベル</dt>
+              <dd>エラー／注意／情報 の3つ。意味は下の <a href="#levels">警告レベルの見方</a> を参照。</dd>
             </div>
             <div class="def-row">
               <dt>チップの中の数字</dt>
@@ -2899,7 +2880,7 @@ kbd {
         </div>
 
         <div class="g-block" id="highlight">
-          <h3><span class="h-en">HIGHLIGHT</span>本文ハイライト</h3>
+          <h3>本文ハイライト</h3>
           <p>行番号付きで本文を表示し、問題箇所をカテゴリの色で塗ります。<strong>選択中の問題は一覧から選んだときに該当箇所へスクロールし、枠が一瞬だけ点滅</strong>します。行番号はファイル全体の行番号です。</p>
           <div class="legend-demo" aria-label="本文ハイライトの凡例">
             <span class="legend-title">LEGEND</span>
@@ -2928,7 +2909,7 @@ kbd {
         </div>
 
         <div class="g-block" id="issues">
-          <h3><span class="h-en">ISSUES</span>問題一覧と移動</h3>
+          <h3>問題一覧と移動</h3>
           <div class="issue-sample" aria-hidden="true">
             <div class="issue-sample-inner">
               <div class="is-top">
@@ -2978,7 +2959,7 @@ kbd {
         </div>
 
         <div class="g-block" id="levels">
-          <h3><span class="h-en">LEVELS</span>警告レベルの見方</h3>
+          <h3>警告レベルの見方</h3>
           <p>問題には3つのレベルがあり、一覧の色付きドットと文字で見分けます。</p>
           <div class="level-grid">
             <article class="level-card sev-error">
@@ -3011,7 +2992,7 @@ kbd {
         <div class="g-head">
           <p class="g-kicker">05 — CATEGORIES</p>
           <h2>チェック項目（カテゴリ別）</h2>
-          <p class="g-lead">チェックは5つのカテゴリに分かれています。結果エリアの「問題の種類」チップと同じ名前・同じ色で、何をどのレベルで拾うかをまとめました。</p>
+          <p class="g-lead">チェックは5カテゴリ。結果エリアの「問題の種類」チップと同じ名前・同じ色で、何をどのレベルで拾うかをまとめています。</p>
         </div>
 
         <div class="cat-list">
@@ -3021,7 +3002,6 @@ kbd {
               <div class="cat-title">
                 <span class="cat-no">01</span>
                 <h3>ルビ</h3>
-                <span class="cat-en">RUBY</span>
               </div>
               <div class="cat-meta">
                 <span class="cat-swatch sw-ruby" aria-hidden="true"></span>
@@ -3082,7 +3062,6 @@ kbd {
               <div class="cat-title">
                 <span class="cat-no">02</span>
                 <h3>注記</h3>
-                <span class="cat-en">NOTE</span>
               </div>
               <div class="cat-meta">
                 <span class="cat-swatch sw-note" aria-hidden="true"></span>
@@ -3123,7 +3102,6 @@ kbd {
               <div class="cat-title">
                 <span class="cat-no">03</span>
                 <h3>かな混在</h3>
-                <span class="cat-en">KANA</span>
               </div>
               <div class="cat-meta">
                 <span class="cat-swatch sw-kana" aria-hidden="true"></span>
@@ -3164,7 +3142,6 @@ kbd {
               <div class="cat-title">
                 <span class="cat-no">04</span>
                 <h3>半角文字</h3>
-                <span class="cat-en">HALF WIDTH</span>
               </div>
               <div class="cat-meta">
                 <span class="cat-swatch sw-half" aria-hidden="true"></span>
@@ -3205,7 +3182,6 @@ kbd {
               <div class="cat-title">
                 <span class="cat-no">05</span>
                 <h3>JIS X 0208外</h3>
-                <span class="cat-en">CHARSET</span>
               </div>
               <div class="cat-meta">
                 <span class="cat-swatch sw-jis" aria-hidden="true"></span>
@@ -3357,11 +3333,11 @@ kbd {
           </details>
           <details class="faq">
             <summary>入力した内容はどこかに送られる？</summary>
-            <div class="faq-a"><p>送信されません。通信を禁止する設定（CSP の <code>connect-src 'none'</code>）で動いており、本文やチェック結果が保存されることもありません。ページを閉じると消えます。くわしくは <a href="#privacy">08 データとテーマ</a> を参照してください。</p></div>
+            <div class="faq-a"><p>送信されません。CSP の <code>connect-src 'none'</code> で通信を禁止しており、本文や結果は保存されません。ページを閉じると消えます。詳しくは <a href="#privacy">08 データとテーマ</a>。</p></div>
           </details>
           <details class="faq">
             <summary>誤検知やバグを見つけた／要望を伝えたい</summary>
-            <div class="faq-a"><p>チェッカー本体は外部へ通信しない作りのため、ツール画面から直接は送信できません。専用の <a href="aozora-feedback.html">フィードバック窓口</a> から報告・要望を送れます。誤検知の場合は、該当する行をそのままフォームに貼り付けてください。</p></div>
+            <div class="faq-a"><p>チェッカー本体は通信しないため、報告は <a href="aozora-feedback.html">フィードバック窓口</a> から送ります。誤検知は該当する行をそのままフォームに貼り付けてください。</p></div>
           </details>
         </div>
       </section>
@@ -3396,11 +3372,11 @@ kbd {
 
         <div class="note">
           <span class="note-kicker">FEEDBACK</span>
-          <p>誤検知やバグの報告、ご要望は <a href="aozora-feedback.html">フィードバック窓口</a> から送れます。外部へ通信するのは専用ページから送信するときだけで、チェッカー本体とこのガイドは通信しません。</p>
+          <p>誤検知・バグ報告・要望は <a href="aozora-feedback.html">フィードバック窓口</a> へ。外部通信は専用ページのみで、チェッカー本体とガイドは通信しません。</p>
         </div>
 
         <div class="g-block" id="theme">
-          <h3><span class="h-en">THEME</span>テーマと保存されるもの</h3>
+          <h3>テーマと保存されるもの</h3>
           <dl class="def-list">
             <div class="def-row">
               <dt>テーマ切替</dt>
@@ -3430,7 +3406,7 @@ kbd {
   <div class="guide-footer-inner">
     <div>
       <p class="footer-en">AOZORA BUNKO — TEXT CHECKER / GUIDE</p>
-      <p class="footer-jp">このガイドは別タブで開いたまま使えます。ツールと行き来しながら確認してください。</p>
+      <p class="footer-jp">このガイドは別タブで開いたまま使えます。</p>
     </div>
     <div class="guide-footer-actions">
       <a class="guide-action is-primary" href="index.html" target="_blank" rel="noopener">ツールを開く<span class="arrow" aria-hidden="true">↗</span></a>

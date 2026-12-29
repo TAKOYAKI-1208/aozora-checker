@@ -98,6 +98,7 @@
   --selected-mark: rgba(255, 255, 255, 0.24);
   --toast-bg: #171717;
   --toast-ink: #f5f3f0;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
@@ -168,6 +169,20 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1,
+h2,
+h3,
+.hero-sub,
+.section-title h2,
+.filter-label,
+.pane-title h3,
+.stale-banner,
+.empty-title,
+.empty-desc,
+.site-footer {
+  text-wrap: balance;
 }
 
 ::selection {
@@ -572,8 +587,7 @@ a {
   width: min(1120px, calc(100% - 48px));
   margin: 0 auto;
   padding: 0 0 92px;
-  /* Same entrance reveal as the rest of the site (.content-wrap / .chat-shell). */
-  animation: center-reveal 1.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: center-reveal 0.6s var(--ease-out-expo) backwards;
 }
 
 .hero {
@@ -779,15 +793,6 @@ a {
   font-weight: 500;
   letter-spacing: 0.02em;
   white-space: nowrap;
-}
-
-.label-en {
-  margin-right: 5px;
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
 }
 
 .select-wrap {
@@ -1890,14 +1895,6 @@ kbd {
   text-align: center;
 }
 
-.footer-en {
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .footer-feedback {
   display: inline-flex;
   align-items: center;
@@ -1955,9 +1952,9 @@ kbd {
 @keyframes center-reveal {
   from {
     opacity: 0;
-    clip-path: inset(0 50% 0 50%);
-    filter: blur(10px);
-    transform: scale(0.86);
+    clip-path: inset(0 24% 0 24%);
+    filter: blur(4px);
+    transform: scale(0.97);
   }
 
   to {
@@ -2219,7 +2216,7 @@ kbd {
             <span class="option-text">凡例・奥付を除外する</span>
           </label>
           <div class="encoding-control">
-            <label for="encodingSelect"><span class="label-en">ENCODING</span>文字コード</label>
+            <label for="encodingSelect">文字コード</label>
             <div class="select-wrap">
               <select id="encodingSelect" disabled title="ファイルを読み込むと選択できます">
                 <option value="auto">自動判別</option>
@@ -2273,13 +2270,13 @@ kbd {
 
       <div class="stale-banner" id="staleBanner" hidden>
         <span class="msg-kicker">STALE</span>
-        <span>入力が変更されました。最新の内容でもう一度チェックしてください。</span>
+        <span>入力が変更されました。もう一度チェックしてください。</span>
       </div>
 
       <div id="resultsBody">
         <div class="detect-filters result-filters" aria-label="検出結果の絞り込み">
           <div class="filter-group" role="group" aria-labelledby="detectCatLabel">
-            <span class="filter-label" id="detectCatLabel"><span class="label-en">TYPE</span>問題の種類</span>
+            <span class="filter-label" id="detectCatLabel">問題の種類</span>
             <div class="chip-row" id="detectCategories">
               <label class="filter-chip"><input type="checkbox" value="ruby" checked><span>ルビ<span class="chip-count" data-count-category="ruby">0</span></span></label>
               <label class="filter-chip"><input type="checkbox" value="note" checked><span>注記<span class="chip-count" data-count-category="note">0</span></span></label>
@@ -2289,7 +2286,7 @@ kbd {
             </div>
           </div>
           <div class="filter-group" role="group" aria-labelledby="detectSevLabel">
-            <span class="filter-label" id="detectSevLabel"><span class="label-en">LEVEL</span>警告レベル</span>
+            <span class="filter-label" id="detectSevLabel">警告レベル</span>
             <div class="chip-row" id="detectSeverities">
               <label class="filter-chip"><input type="checkbox" value="error" checked><span>エラー<span class="chip-count" data-count-severity="error">0</span></span></label>
               <label class="filter-chip"><input type="checkbox" value="warning" checked><span>注意<span class="chip-count" data-count-severity="warning">0</span></span></label>
@@ -2340,7 +2337,6 @@ kbd {
   </main>
 
   <footer class="site-footer">
-    <span class="footer-en">LOCAL PROCESSING ONLY — NOTHING LEAVES THIS BROWSER</span>
     <span class="footer-jp">入力内容はブラウザ内だけで処理され、送信・保存されません。</span>
     <a class="footer-feedback" href="aozora-feedback.html" target="_blank" rel="noopener">誤検知の報告・ご意見はこちら<span class="footer-feedback-arrow" aria-hidden="true">↗</span></a>
   </footer>
